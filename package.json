@@ -1,0 +1,9 @@
+{
+  "name": "finanzen",
+  "private": true,
+  "description": "Persönliche Finanz-App (PWA): Arbeitszeiten, Lohn, Ausgaben, Ziel. Build: npm install && python3 build.py",
+  "devDependencies": {
+    "@fontsource-variable/big-shoulders-display": "^5.3.0",
+    "lucide-static": "^1.70.0"
+  }
+}
