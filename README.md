@@ -2,7 +2,7 @@
 
 Persönliche Finanz-App (PWA): Arbeitszeiten eintragen, Netto-Lohn pro Tag, Monatsziel, Ausgaben vom Girokonto (ING über Enable Banking), Erstattungen automatisch verrechnen, Abos erkennen.
 
-**App:** https://argus100-agent.github.io/finanzen-/
+**App:** https://argus100-agent.github.io/Finanzen-/
 
 Alle persönlichen Daten (Schichten, Umsätze, Namen) bleiben lokal auf dem Gerät (IndexedDB). Dieses Repo enthält keine persönlichen Daten.
 

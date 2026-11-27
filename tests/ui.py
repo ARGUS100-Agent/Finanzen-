@@ -127,6 +127,46 @@ with sync_playwright() as p:
     state = page.evaluate('JSON.stringify(S.settings.father)')
     check('Vater-Name gespeichert', json.loads(state) == ['Max Muster'])
 
+    # Lohnzettel hochladen (Weiterleitung simuliert, ausgedachter Zettel)
+    slip = {'abrechnungsmonat': '2026-12', 'steuerklasse': '1', 'waz': None,
+            'posten': [{'monat': '2026-11', 'name': 'Monatsgrundentgelt', 'eigenschaften': 'LSG', 'anzahl': 66, 'satz': 17.72, 'betrag': 1169.52},
+                       {'monat': '2026-11', 'name': 'Mtl. Regionalzulage', 'eigenschaften': 'LSG', 'anzahl': 66, 'satz': 1.10, 'betrag': 72.6},
+                       {'monat': '2026-11', 'name': '13. Monatsentgelt', 'eigenschaften': 'LSE', 'anzahl': None, 'satz': None, 'betrag': 300}],
+            'abzuege': [], 'gesamtbrutto': {'2026-11': 1542.12}, 'nettoentgelt': {'2026-11': 1300}, 'auszahlung': 1300,
+            'jahressummen': {'lohnsteuer': 50.5}}
+    page.route('https://relay.test/**', lambda route: route.fulfill(status=200, content_type='application/json', body=json.dumps({'slip': slip, 'usd': 0.012})))
+    page.evaluate("S.settings.bank.relay = 'https://relay.test'; save();")
+    page.click('[data-tab=arbeit]')
+    import base64
+    png = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
+    open('/tmp/zettel.png', 'wb').write(png)
+    page.set_input_files('input[data-slip][multiple]', '/tmp/zettel.png')
+    page.wait_for_selector('#f-slipres', timeout=10000)
+    res = page.inner_text('#f-slipres')
+    check('Lohnzettel: Stundenlohn-Änderung', 'Stundenlohn' in res and '17,72' in res)
+    check('Lohnzettel: Stunden-Check', 'Std.' in res)
+    check('Lohnzettel: Sonderzahlung erkannt', 'Sonderzahlung' in res)
+    page.screenshot(path=os.path.join(OUT, '8-lohnzettel.png'), full_page=True)
+    page.click('#f-slipres button[type=submit]')
+    page.wait_for_timeout(300)
+    check('Lohnzettel gespeichert', page.evaluate('S.slips.length') == 1 and page.evaluate('S.settings.dhl.rate') == 17.72)
+    check('Hinweis auf Start', True)
+    page.click('[data-tab=start]')
+    page.wait_for_timeout(100)
+    check('Start: Lohnzettel-Hinweis', 'Lohnzettel 12/2026' in page.inner_text('.hints'))
+    check('Start: Tipp-Karte', 'Mehr Geld' in page.inner_text('#main'))
+    page.click('[data-tab=ziel]')
+    page.wait_for_timeout(100)
+    zt = page.inner_text('#main')
+    check('Ziel: Tipps', 'Lohnsteuer' in zt and 'DHL darüber' in zt)
+    page.screenshot(path=os.path.join(OUT, '9-ziel-tipps.png'), full_page=True)
+    page.click('[data-tab=mehr]')
+    page.click('[data-act=mehr-sub][data-v=slips]')
+    page.click('[data-act=slip-view]')
+    page.wait_for_timeout(300)
+    check('Lohnzettel-Ansicht mit Bild', page.locator('.slip-img').count() == 1)
+    page.click('#sheet .icon-btn[data-act=sheet-close]')
+
     # Neu laden: Daten bleiben
     page.reload()
     page.wait_for_selector('.goal')

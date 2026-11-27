@@ -30,6 +30,12 @@ const ACTIONS = {
   'cash-edit': (v) => { const c = S.cash.find((x) => x.id === v); if (c) openCash(Object.assign({}, c)); },
   'cash-del': (v) => { if (!confirm('Bargeld-Ausgabe löschen?')) return; const c = S.cash.find((x) => x.id === v); if (c && c.matched) unmatch(c.matched); S.cash = S.cash.filter((x) => x.id !== v); invalidate(); save(); closeSheet(); rerender(); },
   'tx': (v) => openTx(v),
+  'slip-view': (v) => openSlipView(v),
+  'slipdoc-del': (v) => {
+    if (!confirm('Lohnzettel löschen? Die übernommenen Werte im Stunden-Check bleiben.')) return;
+    S.slips = (S.slips || []).filter((x) => x.id !== v); dbSet('img:' + v, null).catch(() => {}); save(); closeSheet(); rerender();
+  },
+  'slip-alert': () => { const a = S.slipAlert; S.slipAlert = null; save(); UI.tab = 'mehr'; UI.sub.mehr = 'slips'; render(); if (a) toast('Änderungen siehe Lohnzettel'); },
   'kind-set': (v, el) => { const t = S.tx[v]; if (!t) return; S.manual[v] = Object.assign({}, S.manual[v], { kind: el.dataset.k }); invalidate(); if (el.dataset.k === 'vater') autoMatch(); save(); rerender(); toast(KINDS[el.dataset.k]); },
   'match-pick': (v) => openMatchPick(v),
   'match-none': (v) => { S.matches.push({ credit: v, debits: [], cash: [], none: true }); invalidate(); save(); rerender(); },
@@ -53,7 +59,7 @@ const ACTIONS = {
   'relay-copy': () => copyText(RELAY_CODE),
   'relay-test': async () => {
     saveRelayForm();
-    try { const r = await relay('/ping', {}); toast(r.ok ? 'Weiterleitung OK' + (r.eb ? ' · Enable Banking OK' : ' · Enable Banking: ' + (r.ebErr || 'Schlüssel fehlt')) : 'Antwort unklar'); } catch (e) { toast('Fehler: ' + e.message); }
+    try { const r = await relay('/ping', {}); toast(r.ok ? 'Weiterleitung v' + r.v + ' OK' + (r.v < RELAY_VERSION ? ' (neuer Code verfügbar)' : '') + ' · Bank: ' + (r.eb ? 'OK' : (r.ebErr || 'fehlt')) + ' · Lohnzettel: ' + (r.ai ? 'OK' : 'Schlüssel fehlt') : 'Antwort unklar'); } catch (e) { toast('Fehler: ' + e.message); }
   },
   'bank-connect': async () => {
     saveRelayForm();
@@ -155,6 +161,7 @@ function bindEvents() {
     }
   });
   document.addEventListener('change', (e) => {
+    if (e.target.hasAttribute && e.target.hasAttribute('data-slip')) { const fs = Array.from(e.target.files || []); e.target.value = ''; handleSlipFiles(fs); return; }
     if (e.target.id === 'imp' && e.target.files[0]) {
       const r = new FileReader();
       r.onload = () => {

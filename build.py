@@ -9,7 +9,7 @@ NM = os.path.join(ROOT, 'node_modules')
 ICON_DIR = os.path.join(NM, 'lucide-static/icons')
 FONT = os.path.join(NM, '@fontsource-variable/big-shoulders-display/files/big-shoulders-display-latin-wght-normal.woff2')
 # Reihenfolge: alles wird zu einem Skript zusammengesetzt (gleichnamige Funktionen überschreiben sich!)
-JS_ORDER = ['core.js', 'calc.js', 'bank.js', 'dhl.js', 'ui.js', 'views.js', 'views2.js', 'main.js']
+JS_ORDER = ['core.js', 'calc.js', 'bank.js', 'dhl.js', 'ui.js', 'views.js', 'views2.js', 'slip.js', 'tips.js', 'main.js']
 RELAY = os.path.join(ROOT, 'relay', 'bank-relay.js')
 
 

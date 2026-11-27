@@ -48,6 +48,7 @@ VIEWS.start = function () {
   h += hintsCard();
   h += goalCard(m);
   h += quickAdd();
+  h += tipsCard(1);
   // Zeitraum
   let p = seg('period', [['tag', 'Tag'], ['woche', 'Woche'], ['monat', 'Monat'], ['jahr', 'Jahr']], UI.period);
   p += '<p class="eyebrow mt">' + pLabel + (UI.period === 'monat' || UI.period === 'jahr' ? ' bis heute' : '') + '</p>';
@@ -93,6 +94,7 @@ function hintsCard() {
   const openF = list.filter((t) => t.kind === 'vater' && !t.matched);
   const check = list.filter((t) => t.kind === 'pruefen');
   const past = S.shifts.filter((x) => x.plan && x.date < today());
+  if (S.slipAlert) out.push(['file-text', 'Lohnzettel ' + S.slipAlert.abr.slice(5) + '/' + S.slipAlert.abr.slice(0, 4) + ': ' + S.slipAlert.items[0] + (S.slipAlert.items.length > 1 ? ' (+' + (S.slipAlert.items.length - 1) + ')' : ''), 'slip-alert', '']);
   if (past.length) out.push(['calendar-clock', past.length + ' geplante Schicht' + (past.length > 1 ? 'en' : '') + ' liegt in der Vergangenheit – gearbeitet?', 'tab', 'arbeit']);
   if (openF.length) out.push(['hand-coins', openF.length + ' Überweisung' + (openF.length > 1 ? 'en' : '') + ' vom Vater ohne passende Ausgabe – zuordnen', 'geld-sub', 'erstattung']);
   if (check.length) out.push(['circle-help', check.length + ' Zahlungseingang' + (check.length > 1 ? 'e' : '') + ' prüfen (Einkommen oder nicht?)', 'geld-sub', 'pruefen']);
@@ -133,6 +135,7 @@ VIEWS.arbeit = function () {
   } else d += '<p class="muted">Keine DHL-Schichten in diesem Monat.</p>';
   h += card(d);
   h += hoursCheckCard(m, dm);
+  h += slipUploadCard();
   // Dressdreams
   const dd = S.shifts.filter((x) => x.job === 'dd' && !x.plan && monthOf(x.date) === m);
   const st = S.streams.filter((x) => monthOf(x.date) === m);
@@ -156,7 +159,7 @@ VIEWS.arbeit = function () {
       const net = x.job === 'dd' ? c.brutto : (x.plan ? null : r2(c.brutto * dm.factor));
       const pauseT = c.pause ? ' · Pause ' + c.pause : '';
       const slip = x.slip != null && x.slip !== '' ? (Math.abs(num(x.slip) - c.h) >= 0.05 ? ' · <em class="neg">Zettel ' + nf2.format(num(x.slip)) + ' Std.</em>' : ' · Zettel ✓') : '';
-      l += '<button class="entry' + (x.plan ? ' is-plan' : '') + '" data-act="shift-edit" data-v="' + x.id + '"><span class="e-ic p-' + x.job + '">' + icon(x.job === 'dhl' ? 'package' : 'shirt') + '</span><span class="e-m"><b>' + dLabel(x.date) + ' · ' + JOB[x.job] + (x.plan ? ' <span class="tag">geplant</span>' : '') + '</b><small>' + x.start + '–' + x.end + pauseT + ' · ' + nf2.format(r2(c.h)) + ' Std.' + slip + '</small></span><span class="e-r">' + (net == null ? '<small>geplant</small>' : (x.job === 'dhl' && !dm.act ? '≈ ' : '') + eur(net)) + '</span></button>';
+      l += '<button class="entry' + (x.plan ? ' is-plan' : '') + '" data-act="shift-edit" data-v="' + x.id + '"><span class="e-ic p-' + x.job + '">' + icon(x.job === 'dhl' ? 'package' : 'shirt') + '</span><span class="e-m"><b>' + dLabel(x.date) + ' · ' + JOB[x.job] + (x.plan ? ' <span class="tag">geplant</span>' : '') + '</b><small>' + x.start + '–' + x.end + ' · ' + nf2.format(r2(c.h)) + ' Std.' + pauseT + slip + '</small></span><span class="e-r">' + (net == null ? '<small>geplant</small>' : (x.job === 'dhl' && !dm.act ? '≈ ' : '') + eur(net)) + '</span></button>';
     }
   }
   h += card(l);
@@ -267,7 +270,7 @@ function openStream(x) {
   x = x || { date: today(), umsatz: '', pct: S.settings.dd.pct };
   openSheet(x.id ? 'Livestream bearbeiten' : 'Livestream', '<form id="f-stream">' +
     '<div class="grid2">' + field('Datum', inp('date', x.date, 'date')) + field('Provision %', moneyInp('pct', x.pct != null ? x.pct : S.settings.dd.pct)) + '</div>' +
-    field('Tagesumsatz (€)', moneyInp('umsatz', x.umsatz, ' placeholder="z. B. 7000" autofocus')) +
+    '<div class="grid2">' + field('Tagesumsatz (€)', moneyInp('umsatz', x.umsatz, ' placeholder="z. B. 7000" autofocus')) + field('Dauer (Std.)', moneyInp('hours', x.hours, ' placeholder="optional"'), 'für € pro Stunde') + '</div>' +
     field('Notiz', inp('note', x.note || '', 'text', ' placeholder="optional"')) +
     '<div id="st-prev" class="prev"></div>' +
     '<div class="sh-actions">' + (x.id ? '<button type="button" class="btn ghost danger" data-act="stream-del" data-v="' + x.id + '">' + icon('trash-2') + 'Löschen</button>' : '') + '<button type="submit" class="btn primary">' + icon('check') + 'Speichern</button></div>' +
@@ -280,6 +283,7 @@ function openStream(x) {
       const u = num(fd.umsatz), p = num(fd.pct);
       if (isNaN(u) || u < 0) { toast('Bitte Tagesumsatz eintragen'); return false; }
       const s = { id: fd.id || uid(), date: fd.date || today(), umsatz: u, pct: isNaN(p) ? S.settings.dd.pct : p, note: (fd.note || '').trim() };
+      const hh = num(fd.hours); if (!isNaN(hh) && hh > 0) s.hours = hh;
       const i = S.streams.findIndex((y) => y.id === s.id);
       if (i >= 0) S.streams[i] = s; else S.streams.push(s);
       save(); UI.month = monthOf(s.date);
@@ -304,7 +308,7 @@ function openSlip(m) {
       const o = {};
       for (const k of ['hours', 'sat', 'days', 'brutto', 'netto', 'sonder']) { const v = num(fd[k]); if (!isNaN(v)) o[k] = v; }
       if (fd.note) o.note = fd.note.trim();
-      S.payslips[m] = o; save();
+      S.payslips[m] = Object.assign({}, S.payslips[m] || {}, o); for (const k of ['hours', 'sat', 'days', 'brutto', 'netto', 'sonder']) if (o[k] == null) delete S.payslips[m][k]; save();
       toast('Abrechnung gespeichert');
       return true;
     }

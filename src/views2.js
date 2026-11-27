@@ -189,6 +189,7 @@ VIEWS.ziel = function () {
   if (hist[hist.length - 1].reached) streak++;
   let h = head('Ziel', eur(S.settings.goal, 0) + ' netto pro Monat', '<button class="icon-btn" data-act="goal-edit" aria-label="Ziel ändern">' + icon('pencil') + '</button>');
   h += goalCard(cur);
+  h += tipsCard();
   h += card('<div class="card-h"><h3>Letzte 12 Monate</h3></div>' + histChart(hist) +
     '<div class="stats3">' + stat('Geschafft', reached.length + ' von ' + past.length, past.length && reached.length / past.length >= 0.5 ? 'ok' : '') + stat('Ø Einkommen', eur(active.length ? sum(active, (x) => x.income) / active.length : 0, 0)) + stat('Serie', streak + ' Mon.') + '</div>' +
     (past.length ? '<p class="tiny">Gezählt werden Monate mit Einkommen in der App (Schichten oder Gehalt auf dem Konto). Der laufende Monat zählt erst am Monatsende.</p>' : ''));
@@ -199,7 +200,7 @@ VIEWS.ziel = function () {
   }
   t += '</div><p class="tiny">Quote = Sparquote (was vom Einkommen übrig bleibt). Ziel ' + S.settings.savePct + ' %.</p>';
   h += card(t);
-  const y = summarize(today().slice(0, 4) + '-01-01', today());
+  const y = summarize(today().slice(0, 4) + '-01-01', today().slice(0, 4) + '-12-31');
   h += card('<div class="card-h"><h3>Jahr ' + today().slice(0, 4) + ' bis heute</h3></div><div class="stats3">' + stat('Einkommen', eur(y.income, 0)) + stat('Ausgaben', eur(y.spent, 0)) + stat('Übrig', eurS(y.saldo), y.saldo >= 0 ? 'ok' : 'warn') + '</div>' +
     '<div class="split">' + Object.keys(y.byJob).filter((k) => y.byJob[k]).map((k) => '<span class="pill p-' + k + '">' + JOB[k] + ' ' + eur(y.byJob[k], 0) + '</span>').join('') + '</div>');
   return h;
@@ -226,7 +227,8 @@ function histChart(hist) {
 const MEHR = [
   ['dhlq', 'help-circle', 'Fragen an den Standortleiter', 'Weihnachtsgeld, Urlaubsgeld, Stunden …'],
   ['tipps', 'lightbulb', 'Geld-Tipps DHL', 'Steuer zurück, Zuschläge, Abzüge'],
-  ['bank', 'landmark', 'Bank (ING)', 'Verbindung über Enable Banking'],
+  ['slips', 'file-text', 'Lohnzettel', 'Hochladen, auslesen, Änderungen'],
+  ['bank', 'landmark', 'Weiterleitung & Bank', 'ING über Enable Banking, Lohnzettel-Leser'],
   ['einst', 'settings', 'Einstellungen', 'Löhne, Ziel, Namen für Erstattungen'],
   ['backup', 'hard-drive-download', 'Backup', 'Daten sichern und wiederherstellen'],
   ['info', 'info', 'Über die App', 'Version, Datenschutz, Quellen']
@@ -269,7 +271,7 @@ MEHR_VIEWS.tipps = function () {
 MEHR_VIEWS.bank = function () {
   const b = S.settings.bank;
   const cd = consentDaysLeft();
-  let h = head('Bank', 'ING über Enable Banking');
+  let h = head('Weiterleitung', 'Bank (ING) und Lohnzettel-Leser');
   let s = '<div class="card-h"><h3>Status</h3>' + (b.session ? '<span class="tag ok">' + icon('check') + 'verbunden</span>' : '<span class="tag">nicht verbunden</span>') + '</div>';
   if (b.session) {
     s += b.accounts.map((a) => row(esc(a.name) + ' ' + esc(a.iban), a.balance ? eur(a.balance.amount) : '')).join('');
@@ -288,9 +290,9 @@ MEHR_VIEWS.bank = function () {
     '<li><b>Worker anlegen:</b> Cloudflare → Workers &amp; Pages → Erstellen → Worker „Hello World“, Name <code>finanzen-bank</code> → Deploy → „Code bearbeiten“, alles löschen, den Code einfügen (Knopf unten) → Deploy.</li>' +
     '<li><b>Speicher:</b> Cloudflare → Storage &amp; Databases → KV → Namespace <code>finanzen-bank</code> anlegen. Im Worker → Einstellungen → Bindungen → KV-Namespace: Variablenname <code>BANK</code> → <code>finanzen-bank</code>.</li>' +
     '<li><b>Enable Banking:</b> auf enablebanking.com/cp kostenlos registrieren → Applications → „Add a new application“: Umgebung <i>Production</i>, Name „Finanzen“, Redirect-URL = Adresse deines Workers + <code>/cb</code>, privaten Schlüssel im Browser erzeugen lassen und die .pem-Datei speichern. Die Application-ID notieren. Danach bei der Application „Link accounts“ → ING → in der ING-App bestätigen (nötig für die kostenlose Nutzung mit eigenen Konten).</li>' +
-    '<li><b>Geheimnisse im Worker</b> (Einstellungen → Variablen und Geheimnisse, Typ „Geheimnis“): <code>EB_APP_ID</code> = Application-ID, <code>EB_KEY</code> = kompletter Inhalt der .pem-Datei, <code>APP_KEY</code> = ein eigenes langes Passwort.</li>' +
+    '<li><b>Geheimnisse im Worker</b> (Einstellungen → Variablen und Geheimnisse, Typ „Geheimnis“): <code>EB_APP_ID</code> = Application-ID, <code>EB_KEY</code> = kompletter Inhalt der .pem-Datei, <code>APP_KEY</code> = ein eigenes langes Passwort, für den Lohnzettel-Leser zusätzlich <code>ANTHROPIC_API_KEY</code> (du kannst denselben Schlüssel wie bei Protokoll nehmen; ein Lohnzettel kostet ca. 1–2 Cent, Obergrenze 1 $ im Monat).</li>' +
     '<li><b>Hier eintragen:</b> Worker-Adresse und APP_KEY oben speichern → „Testen“ → „Mit ING verbinden“ → in der ING-App bestätigen → zurück zur Finanzen-App wechseln.</li></ol>' +
-    '<p class="tiny">Die Freigabe gilt bis zu 180 Tage, danach einmal neu verbinden (die App erinnert dich). Nur Lesezugriff – mit der Verbindung kann niemand Geld bewegen. Deine Umsätze werden nur durchgereicht und bleiben auf deinem iPhone.</p>' +
+    '<p class="tiny">Nur Lohnzettel, ohne Bank? Dann reichen Schritt 1, 2 und 4 (ohne EB_APP_ID/EB_KEY). Die Freigabe der Bank gilt bis zu 180 Tage, danach einmal neu verbinden (die App erinnert dich). Nur Lesezugriff – mit der Verbindung kann niemand Geld bewegen. Deine Umsätze werden nur durchgereicht und bleiben auf deinem iPhone.</p>' +
     '<button class="btn wide" data-act="relay-copy">' + icon('copy') + 'Worker-Code kopieren (Version ' + RELAY_VERSION + ')</button></details>';
   return h;
 };

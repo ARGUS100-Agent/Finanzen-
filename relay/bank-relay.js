@@ -1,16 +1,22 @@
-/* Finanzen – Bank-Weiterleitung (Cloudflare Worker), Version 1
+/* Finanzen – Weiterleitung (Cloudflare Worker), Version 2
  *
- * Reicht Kontoumsätze der ING über Enable Banking (PSD2, nur Lesen) an die Finanzen-App durch.
- * Speichert keine Umsätze. Nur die Sitzungs-ID nach der Bank-Bestätigung liegt kurz (1 Std.) im KV.
+ * 1) Reicht Kontoumsätze der ING über Enable Banking (PSD2, nur Lesen) an die Finanzen-App durch.
+ *    Speichert keine Umsätze. Nur die Sitzungs-ID nach der Bank-Bestätigung liegt kurz (1 Std.) im KV.
+ * 2) Liest Lohnzettel (Foto/PDF) mit Claude aus (/ai/slip). Das Bild wird nicht gespeichert.
  *
  * Geheimnisse (Einstellungen → Variablen und Geheimnisse):
  *   EB_APP_ID  Application-ID aus dem Enable-Banking-Control-Panel
  *   EB_KEY     privater Schlüssel (.pem, kompletter Inhalt)
  *   APP_KEY    eigenes Passwort; die App schickt es bei jeder Anfrage mit
+ *   ANTHROPIC_API_KEY  (optional) für das Auslesen von Lohnzetteln
+ *   AI_BUDGET_USD      (optional) Monatsbudget für Claude, Standard 1
  * Bindung: KV-Namespace mit dem Variablennamen BANK
  * Redirect-URL in Enable Banking: <Adresse dieses Workers>/cb
  */
-const VERSION = 1;
+const VERSION = 2;
+const AI_URL = 'https://api.anthropic.com/v1/messages';
+const AI_MODEL = 'claude-sonnet-5-5';
+const AI_PRICE = [2, 10]; // $ je Million Token (Eingabe, Ausgabe)
 const API = 'https://api.enablebanking.com';
 const ORIGINS = ['https://argus100-agent.github.io'];
 
@@ -43,7 +49,7 @@ export default {
           if (env.EB_APP_ID && env.EB_KEY) {
             try { const r = await eb_('GET', '/application', null, env); eb = !!r; } catch (e) { ebErr = e.message; }
           } else ebErr = 'EB_APP_ID/EB_KEY fehlen';
-          return json({ ok: true, v: VERSION, eb, ebErr, kv: !!env.BANK });
+          return json({ ok: true, v: VERSION, eb, ebErr, kv: !!env.BANK, ai: !!env.ANTHROPIC_API_KEY });
         }
         case '/start': {
           if (!env.BANK) return json({ error: 'KV-Bindung BANK fehlt' }, 500);
@@ -94,6 +100,12 @@ export default {
           const r = await eb_('GET', '/accounts/' + encodeURIComponent(body.account) + '/balances', null, env);
           return json({ balances: r.balances || [] });
         }
+        case '/ai/slip': {
+          if (!env.ANTHROPIC_API_KEY) return json({ error: 'Geheimnis ANTHROPIC_API_KEY im Worker fehlt' }, 501);
+          if (!env.BANK) return json({ error: 'KV-Bindung BANK fehlt' }, 500);
+          const r = await readSlip(env, body);
+          return json(r, r.error ? 502 : 200);
+        }
         default:
           return json({ error: 'Nicht gefunden' }, 404);
       }
@@ -124,6 +136,56 @@ async function callback(url, env) {
   } catch (e) {
     return page('Fehler', esc(e.message));
   }
+}
+
+/* ---------- Lohnzettel mit Claude auslesen ---------- */
+const SLIP_PROMPT = `Du liest eine deutsche Entgeltabrechnung (Lohnzettel) und gibst NUR ein JSON-Objekt zurück, ohne Text davor oder danach.
+Lies Zahlen exakt ab (Komma = Dezimaltrennzeichen, Minus hinten = Abzug). Unlesbares = null. Nichts erfinden.
+Schema:
+{
+ "abrechnungsmonat": "YYYY-MM",            // Monat im Kopf („Entgeltabrechnung Monat MM/YYYY“)
+ "arbeitgeber": "…",
+ "steuerklasse": "1", "kinderfreibetraege": "0,0", "sv_schluessel": "3111", "krankenkasse_kuerzel": null,
+ "entgeltgruppe": "3", "stufe": "0", "stundenentgelt": 17.20, "waz": null,  // „EGr/GrStufe“, „Std.-Entg“, „WAZ“
+ "steuer_sv_tage": "30/20",
+ "posten": [ { "monat": "YYYY-MM", "name": "Monatsgrundentgelt", "eigenschaften": "LSG", "anzahl": 60.00, "satz": 17.20, "betrag": 1032.00 } ],
+   // alle Bezüge (auch Zulagen, Zuschläge, Einmalzahlungen wie 13. Monatsentgelt, Urlaubsgeld) mit dem Monat, zu dem sie gehören („Nachberechnung für Monat MM/YYYY“ bzw. laufender Monat)
+ "abzuege": [ { "monat": "YYYY-MM", "name": "Krankenversicherung", "basis": 800.00, "betrag": 69.16 } ],  // Beträge positiv
+ "gesamtbrutto": { "YYYY-MM": 1100.00 },
+ "nettoentgelt": { "YYYY-MM": 950.00 },
+ "auszahlung": 950.00,
+ "jahressummen": { "steuerbrutto": null, "lohnsteuer": null, "krankenversicherung": null, "rentenversicherung": null, "arbeitslosenversicherung": null, "pflegeversicherung": null },
+ "hinweise": "kurze Auffälligkeiten oder wichtige Texte auf dem Zettel, sonst leer"
+}
+Lass Name, Adresse, IBAN, Steuer-ID, Personal- und RV-Nummer weg.`;
+
+async function readSlip(env, body) {
+  const month = new Date().toISOString().slice(0, 7);
+  const budget = Number(env.AI_BUDGET_USD) || 1;
+  const use = JSON.parse((await env.BANK.get('ai')) || '{}');
+  const usd = use.m === month ? use.usd || 0 : 0;
+  if (usd >= budget) return { error: 'Monatsbudget von ' + budget + ' $ für Claude erreicht' };
+  const files = Array.isArray(body.files) ? body.files.slice(0, 4) : [];
+  if (!files.length) return { error: 'Kein Bild' };
+  const content = files.map((f) => f.type === 'application/pdf'
+    ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: f.data } }
+    : { type: 'image', source: { type: 'base64', media_type: f.type || 'image/jpeg', data: f.data } });
+  content.push({ type: 'text', text: 'Lies diese Entgeltabrechnung' + (files.length > 1 ? ' (mehrere Seiten)' : '') + ' aus.' });
+  const res = await fetch(AI_URL, {
+    method: 'POST',
+    headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: AI_MODEL, max_tokens: 8000, output_config: { effort: 'low' }, system: SLIP_PROMPT, messages: [{ role: 'user', content }] })
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) return { error: 'Claude: ' + ((j.error && j.error.message) || 'HTTP ' + res.status) };
+  const u = j.usage || {};
+  const cost = ((u.input_tokens || 0) * AI_PRICE[0] + (u.output_tokens || 0) * AI_PRICE[1]) / 1e6;
+  await env.BANK.put('ai', JSON.stringify({ m: month, usd: usd + cost, n: (use.m === month ? use.n || 0 : 0) + 1 }));
+  if (j.stop_reason === 'max_tokens') return { error: 'Antwort abgeschnitten – bitte nochmal' };
+  const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n');
+  const m = text.match(/\{[\s\S]*\}/);
+  if (!m) return { error: 'Keine lesbare Antwort' };
+  try { return { slip: JSON.parse(m[0]), usd: Math.round(cost * 10000) / 10000, month_usd: Math.round((usd + cost) * 10000) / 10000 }; } catch (e) { return { error: 'Antwort war kein gültiges JSON' }; }
 }
 
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }

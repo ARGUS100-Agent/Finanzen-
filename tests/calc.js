@@ -4,9 +4,9 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const src = (f) => fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
-const ctx = { console, Intl, Date, Math, JSON, ICONS: {}, window: { __NO_INIT__: true }, localStorage: null, indexedDB: null, navigator: {}, setTimeout: () => 0, clearTimeout: () => {} };
+const ctx = { console, Intl, Date, Math, JSON, ICONS: {}, window: { __NO_INIT__: true }, localStorage: null, indexedDB: null, navigator: {}, setTimeout: () => 0, clearTimeout: () => {}, Promise };
 vm.createContext(ctx);
-const code = ['core.js', 'calc.js', 'bank.js', 'dhl.js'].map(src).join('\n') + '\nS = freshState(); this.S = S;';
+const code = ['core.js', 'calc.js', 'bank.js', 'dhl.js', 'ui.js', 'views.js', 'views2.js', 'slip.js', 'tips.js'].map(src).join('\n') + '\nS = freshState(); this.S = S;';
 vm.runInContext(code, ctx);
 const g = (expr) => vm.runInContext(expr, ctx);
 
@@ -82,6 +82,33 @@ eq('Oktober Faktor angewendet', g("dhlMonth('2026-10').act.src"), 'Bank');
 g("S.settings.goal = 2000");
 eq('Ziel-Status vorhanden', typeof g("goalStatus('2026-11').state"), 'string');
 eq('Grenz-Netto einer Schicht > 0', g('marginalNet(800, 156.57)') > 100, true);
+
+// Lohnzettel auswerten (ausgedachter Zettel)
+g(`S.shifts.push({id:'n1', job:'dhl', date:'2027-04-05', start:'07:00', end:'16:00', pause:null}, {id:'n2', job:'dhl', date:'2027-04-09', start:'07:00', end:'16:00', pause:null}); invalidate();`);
+const slip = { abrechnungsmonat: '2027-05', steuerklasse: '1', sv_schluessel: '3111', entgeltgruppe: '3', stufe: '0', waz: null,
+  posten: [
+    { monat: '2027-04', name: 'Monatsgrundentgelt', eigenschaften: 'LSG', anzahl: 16.5, satz: 17.72, betrag: 292.38 },
+    { monat: '2027-04', name: 'Mtl. Regionalzulage', eigenschaften: 'LSG', anzahl: 16.5, satz: 1.10, betrag: 18.15 },
+    { monat: '2027-04', name: 'Entsch. Zustelldienst', eigenschaften: 'LSG', anzahl: 2, satz: 1.02, betrag: 2.04 }],
+  abzuege: [{ monat: '2027-03', name: 'Krankenversicherung', basis: 100, betrag: 8.80 }],
+  gesamtbrutto: { '2027-04': 312.57 }, nettoentgelt: { '2027-04': 312.57, '2027-03': -12.5 }, auszahlung: 300.07,
+  jahressummen: { lohnsteuer: 12.34 } };
+vm.runInContext('var SLIP = ' + JSON.stringify(slip) + '; var AN = analyzeSlip(SLIP);', ctx);
+eq('Lohnzettel: Arbeitsmonat', g("AN.mains.map(o=>o.m).join()"), '2027-04');
+eq('Lohnzettel: Stunden', g("AN.months['2027-04'].hours"), 16.5);
+eq('Lohnzettel: Tage', g("AN.months['2027-04'].days"), 2);
+eq('Lohnzettel: Stundenlohn geändert', g("AN.changes.map(c=>c.key).includes('rate')"), true);
+eq('Lohnzettel: KV-Zusatz erkannt', g("AN.changes.find(c=>c.key==='kvZ').nw"), 1.5);
+eq('Lohnzettel: Stunden-Check', g("AN.hoursCheck[0].diff"), 0.5);
+eq('Lohnzettel: WAZ-Hinweis', g("AN.info.some(t=>t.includes('WAZ'))"), true);
+g("applySlip(AN, ['rate'], [])");
+eq('Übernommen: neuer Stundenlohn', g('S.settings.dhl.rate'), 17.72);
+eq('Nicht übernommen: KV bleibt', g('S.settings.sv.kvZ'), 1.345);
+eq('Abrechnung April netto', g("S.payslips['2027-04'].netto"), 312.57);
+eq('Korrektur März gemerkt', g("S.payslips['2027-03'].korr"), -12.5);
+eq('Lohnsteuer-Jahressumme', g('S.taxYTD.lst'), 12.34);
+eq('Tipps vorhanden', g('earnTips().length') > 3, true);
+eq('Tipp Lohnsteuer oben', g("earnTips().some(t=>t.t.includes('Lohnsteuer'))"), true);
 
 function r(x) { return Math.round(x * 100) / 100; }
 console.log(fail ? `${ok} OK, ${fail} FEHLER` : `Alle ${ok} Prüfungen OK`);

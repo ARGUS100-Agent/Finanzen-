@@ -109,7 +109,7 @@ function dhlMonth(m) {
 /* Echtes Netto für einen Arbeitsmonat: aus der eingetragenen Abrechnung, sonst aus den Gehaltseingängen */
 function dhlActual(m) {
   const ps = S.payslips[m];
-  if (ps && ps.netto > 0) return { net: ps.netto, sonder: ps.sonder || 0, src: 'Abrechnung' };
+  if (ps && ps.netto > 0) return { net: r2(ps.netto + (ps.korr || 0)), sonder: ps.sonder || 0, src: ps.src === 'Lohnzettel' ? 'Lohnzettel' : 'Abrechnung' };
   const credits = typeof bankTxList === 'function' ? bankTxList().filter((t) => t.kind === 'lohn_dhl' && t.workMonth === m) : [];
   if (credits.length) return { net: r2(sum(credits, (t) => t.amt)), sonder: ps && ps.sonder ? ps.sonder : 0, src: 'Bank' };
   return null;

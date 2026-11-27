@@ -272,6 +272,18 @@ details.card > summary::-webkit-details-marker { display: none; }
 
 @media (min-width: 600px) { .page-head h1 { font-size: 52px; } }
 
+/* ---------- Tipps / Lohnzettel ---------- */
+.tip { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.card-h + .tip, .tiny + .tip { border-top: 0; }
+.tip > .ic { color: var(--gold); margin-top: 2px; }
+.tip b { display: block; font-size: 15px; margin-bottom: 3px; }
+.tip p { margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.45; }
+.loading { text-align: center; padding: 30px 10px; color: var(--ink-2); }
+.loading .ic { width: 32px; height: 32px; color: var(--accent); animation: spin 1.2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.slip-img { width: 100%; border-radius: 12px; margin-top: 10px; }
+h3.mt { margin: 16px 0 8px; }
+
 </style>
 </head>
 <body>
@@ -286,13 +298,16 @@ const ICONS = {
   'activity': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" /></svg>",
   'arrow-down-left': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17 7 7 17\" /> <path d=\"M17 17H7V7\" /></svg>",
   'arrow-left-right': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3 4 7l4 4\" /> <path d=\"M4 7h16\" /> <path d=\"m16 21 4-4-4-4\" /> <path d=\"M20 17H4\" /></svg>",
+  'badge-percent': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z\" /> <path d=\"m15 9-6 6\" /> <path d=\"M9 9h.01\" /> <path d=\"M15 15h.01\" /></svg>",
   'banknote': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" /></svg>",
   'bolt': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\" /> <circle cx=\"12\" cy=\"12\" r=\"4\" /></svg>",
   'briefcase': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /> <rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" /></svg>",
   'calendar': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /></svg>",
   'calendar-check': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"m9 15 2 2 4-4\" /></svg>",
   'calendar-clock': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 2v3\" /> <path d=\"M17 15.5v1.7l1 .625\" /> <path d=\"M21 8.936V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.935\" /> <path d=\"M3 9h9.873\" /> <path d=\"M8 2v3\" /> <circle cx=\"17\" cy=\"17\" r=\"5\" /></svg>",
+  'calendar-days': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" /></svg>",
   'calendar-plus': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 18h6\" /> <path d=\"M16 2v3\" /> <path d=\"M19 15v6\" /> <path d=\"M21 11.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8.3\" /> <path d=\"M3 9h18\" /> <path d=\"M8 2v3\" /></svg>",
+  'camera': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" /></svg>",
   'cat': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z\" /> <path d=\"M8 14v.5\" /> <path d=\"M16 14v.5\" /> <path d=\"M11.25 16.25h1.5L12 17l-.75-.75Z\" /></svg>",
   'check': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\" /></svg>",
   'check-circle': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.801 10A10 10 0 1 1 17 3.335\" /> <path d=\"m9 11 3 3L22 4\" /></svg>",
@@ -308,6 +323,8 @@ const ICONS = {
   'download': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" /></svg>",
   'dumbbell': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z\" /> <path d=\"m2.5 21.5 1.4-1.4\" /> <path d=\"m20.1 3.9 1.4-1.4\" /> <path d=\"M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z\" /> <path d=\"m9.6 14.4 4.8-4.8\" /></svg>",
   'ellipsis': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" /></svg>",
+  'file-text': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M10 9H8\" /> <path d=\"M16 13H8\" /> <path d=\"M16 17H8\" /></svg>",
+  'file-up': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M12 12v6\" /> <path d=\"m15 15-3-3-3 3\" /></svg>",
   'filter': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\" /></svg>",
   'flame': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" /></svg>",
   'fuel': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0-.59-1.42L18 5\" /> <path d=\"M14 21V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16\" /> <path d=\"M2 21h13\" /> <path d=\"M3 9h11\" /></svg>",
@@ -318,6 +335,7 @@ const ICONS = {
   'hard-drive-download': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 18h.01\" /> <path d=\"M12 2v8\" /> <path d=\"m15 7-3 3-3-3\" /> <path d=\"M6 18h.01\" /> <rect x=\"2\" y=\"14\" width=\"20\" height=\"8\" rx=\"2\" /></svg>",
   'help-circle': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" /></svg>",
   'house': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" /></svg>",
+  'image': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /> <circle cx=\"9\" cy=\"9\" r=\"2\" /> <path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" /></svg>",
   'inbox': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"22 12 16 12 14 15 10 15 8 12 2 12\" /> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" /></svg>",
   'info': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" /></svg>",
   'key': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m2 21 9.6-9.6\" /> <path d=\"m7.5 15.5 2.3 2.3a1 1 0 0 1 0 1.4l-2.1 2.1a1 1 0 0 1-1.4 0L4 19\" /> <circle cx=\"15.5\" cy=\"7.5\" r=\"5.5\" /></svg>",
@@ -335,8 +353,10 @@ const ICONS = {
   'pencil': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" /></svg>",
   'piggy-bank': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\" /> <path d=\"M16 10h.01\" /> <path d=\"M2 8v1a2 2 0 0 0 2 2h1\" /></svg>",
   'pizza': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m12 14-1 1\" /> <path d=\"m13.75 18.25-1.25 1.42\" /> <path d=\"M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12\" /> <path d=\"M18.8 9.3a1 1 0 0 0 2.1 7.7\" /> <path d=\"M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z\" /></svg>",
+  'plus-circle': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M8 12h8\" /> <path d=\"M12 8v8\" /></svg>",
   'radio': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16.247 7.761a6 6 0 0 1 0 8.478\" /> <path d=\"M19.075 4.933a10 10 0 0 1 0 14.134\" /> <path d=\"M4.925 19.067a10 10 0 0 1 0-14.134\" /> <path d=\"M7.753 16.239a6 6 0 0 1 0-8.478\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /></svg>",
   'receipt': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 17V7\" /> <path d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\" /> <path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" /></svg>",
+  'receipt-euro': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15.828 14.829a4 4 0 0 1-5.656 0 4 4 0 0 1 0-5.657 4 4 0 0 1 5.656 0\" /> <path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" /> <path d=\"M8 12h5\" /></svg>",
   'refresh-cw': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" /></svg>",
   'repeat': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m17 2 4 4-4 4\" /> <path d=\"M3 11v-1a4 4 0 0 1 4-4h14\" /> <path d=\"m7 22-4-4 4-4\" /> <path d=\"M21 13v1a4 4 0 0 1-4 4H3\" /></svg>",
   'save': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" /></svg>",
@@ -355,6 +375,8 @@ const ICONS = {
   'target': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /></svg>",
   'text': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 5H3\" /> <path d=\"M15 12H3\" /> <path d=\"M17 19H3\" /></svg>",
   'ticket': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z\" /> <path d=\"M13 5v2\" /> <path d=\"M13 17v2\" /> <path d=\"M13 11v2\" /></svg>",
+  'timer': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" /></svg>",
+  'timer-off': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 2h4\" /> <path d=\"M4.6 11a8 8 0 0 0 1.7 8.7 8 8 0 0 0 8.7 1.7\" /> <path d=\"M7.4 7.4a8 8 0 0 1 10.3 1 8 8 0 0 1 .9 10.2\" /> <path d=\"m2 2 20 20\" /> <path d=\"M12 12v-2\" /></svg>",
   'train-front': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /> <path d=\"m9 15-1-1\" /> <path d=\"m15 15 1-1\" /> <path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /> <path d=\"m8 19-2 3\" /> <path d=\"m16 19 2 3\" /></svg>",
   'trash-2': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" /></svg>",
   'trending-up': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" /></svg>",
@@ -364,16 +386,17 @@ const ICONS = {
   'user': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" /></svg>",
   'utensils': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" /></svg>",
   'wallet': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" /></svg>",
-  'x': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" /></svg>"
+  'x': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" /></svg>",
+  'zap': "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z\" /></svg>"
 };
 /* ---- core.js ---- */
 /* =========================================================
    Kern: Zustand, Speicher (IndexedDB), Hilfsfunktionen
    Alle persönlichen Daten bleiben lokal auf dem Gerät.
    ========================================================= */
-const APP_VERSION = '1.0.0';
-const RELAY_CODE = "/* Finanzen – Bank-Weiterleitung (Cloudflare Worker), Version 1\n *\n * Reicht Kontoumsätze der ING über Enable Banking (PSD2, nur Lesen) an die Finanzen-App durch.\n * Speichert keine Umsätze. Nur die Sitzungs-ID nach der Bank-Bestätigung liegt kurz (1 Std.) im KV.\n *\n * Geheimnisse (Einstellungen → Variablen und Geheimnisse):\n *   EB_APP_ID  Application-ID aus dem Enable-Banking-Control-Panel\n *   EB_KEY     privater Schlüssel (.pem, kompletter Inhalt)\n *   APP_KEY    eigenes Passwort; die App schickt es bei jeder Anfrage mit\n * Bindung: KV-Namespace mit dem Variablennamen BANK\n * Redirect-URL in Enable Banking: <Adresse dieses Workers>/cb\n */\nconst VERSION = 1;\nconst API = 'https://api.enablebanking.com';\nconst ORIGINS = ['https://argus100-agent.github.io'];\n\nexport default {\n  async fetch(req, env) {\n    const url = new URL(req.url);\n    const origin = req.headers.get('origin') || '';\n    const cors = {\n      'access-control-allow-origin': ORIGINS.includes(origin) || /^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?$/.test(origin) ? origin : ORIGINS[0],\n      'access-control-allow-methods': 'POST, OPTIONS',\n      'access-control-allow-headers': 'content-type, x-app-key',\n      'access-control-max-age': '86400',\n      'vary': 'origin'\n    };\n    if (req.method === 'OPTIONS') return new Response(null, { headers: cors });\n    if (url.pathname === '/' && req.method === 'GET') {\n      return new Response('Finanzen-Bank-Weiterleitung läuft (v' + VERSION + ')' + (env.EB_APP_ID && env.EB_KEY ? '' : ' · EB_APP_ID/EB_KEY fehlen') + (env.BANK ? '' : ' · KV-Bindung BANK fehlt'), { headers: { 'content-type': 'text/plain; charset=utf-8' } });\n    }\n    if (url.pathname === '/cb' && req.method === 'GET') return callback(url, env);\n\n    const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: Object.assign({ 'content-type': 'application/json' }, cors) });\n    if (req.method !== 'POST') return json({ error: 'Nicht gefunden' }, 404);\n    if (env.APP_KEY && req.headers.get('x-app-key') !== env.APP_KEY) return json({ error: 'Falscher App-Schlüssel' }, 401);\n    let body = {};\n    try { body = await req.json(); } catch (e) { body = {}; }\n    try {\n      switch (url.pathname) {\n        case '/ping': {\n          let eb = false, ebErr = '';\n          if (env.EB_APP_ID && env.EB_KEY) {\n            try { const r = await eb_('GET', '/application', null, env); eb = !!r; } catch (e) { ebErr = e.message; }\n          } else ebErr = 'EB_APP_ID/EB_KEY fehlen';\n          return json({ ok: true, v: VERSION, eb, ebErr, kv: !!env.BANK });\n        }\n        case '/start': {\n          if (!env.BANK) return json({ error: 'KV-Bindung BANK fehlt' }, 500);\n          const name = body.bank || 'ING', country = body.country || 'DE';\n          let maxSec = 180 * 86400;\n          try {\n            const list = await eb_('GET', '/aspsps?country=' + country + '&psu_type=personal', null, env);\n            const a = (list.aspsps || []).find((x) => x.name === name) || (list.aspsps || []).find((x) => String(x.name).toUpperCase().startsWith(name.toUpperCase()));\n            if (a && a.maximum_consent_validity) maxSec = Math.min(maxSec, a.maximum_consent_validity);\n            if (a) body.bankName = a.name;\n          } catch (e) { /* Standardwerte */ }\n          const validUntil = new Date(Date.now() + (maxSec - 3600) * 1000).toISOString();\n          const state = crypto.randomUUID();\n          const r = await eb_('POST', '/auth', {\n            access: { valid_until: validUntil },\n            aspsp: { name: body.bankName || name, country },\n            state,\n            redirect_url: url.origin + '/cb',\n            psu_type: 'personal'\n          }, env);\n          await env.BANK.put('st:' + state, JSON.stringify({ t: Date.now() }), { expirationTtl: 3600 });\n          return json({ url: r.url, state, validUntil });\n        }\n        case '/result': {\n          if (!env.BANK || !body.state) return json({ error: 'state fehlt' }, 400);\n          const v = await env.BANK.get('ses:' + body.state);\n          if (!v) return json({ pending: true });\n          await env.BANK.delete('ses:' + body.state);\n          return json(JSON.parse(v));\n        }\n        case '/tx': {\n          if (!body.account) return json({ error: 'Konto fehlt' }, 400);\n          const all = [];\n          let key = '';\n          for (let i = 0; i < 30; i++) {\n            const q = new URLSearchParams();\n            if (body.from) q.set('date_from', body.from);\n            if (key) q.set('continuation_key', key);\n            const r = await eb_('GET', '/accounts/' + encodeURIComponent(body.account) + '/transactions?' + q.toString(), null, env);\n            for (const t of r.transactions || []) all.push(t);\n            key = r.continuation_key || '';\n            if (!key) break;\n          }\n          return json({ transactions: all });\n        }\n        case '/bal': {\n          if (!body.account) return json({ error: 'Konto fehlt' }, 400);\n          const r = await eb_('GET', '/accounts/' + encodeURIComponent(body.account) + '/balances', null, env);\n          return json({ balances: r.balances || [] });\n        }\n        default:\n          return json({ error: 'Nicht gefunden' }, 404);\n      }\n    } catch (e) {\n      return json({ error: e.message || String(e) }, 502);\n    }\n  }\n};\n\n/* Rückkehr von der Bank: Code gegen Sitzung tauschen, Ergebnis kurz für die App ablegen */\nasync function callback(url, env) {\n  const page = (title, text) => new Response('<!doctype html><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>' + title + '<\/title><body style=\"font:17px -apple-system,system-ui,sans-serif;background:#0B1210;color:#E9F1EC;padding:40px 24px;text-align:center\"><h1 style=\"font-size:24px\">' + title + '<\/h1><p>' + text + '<\/p><\/body>', { headers: { 'content-type': 'text/html; charset=utf-8' } });\n  const code = url.searchParams.get('code'), state = url.searchParams.get('state');\n  if (url.searchParams.get('error')) return page('Abgebrochen', 'Die Bank hat die Freigabe nicht erteilt (' + esc(url.searchParams.get('error_description') || url.searchParams.get('error')) + '). Du kannst es in der App erneut versuchen.');\n  if (!code || !state || !env.BANK) return page('Fehler', 'Es fehlt ein Teil der Antwort. Bitte in der App erneut verbinden.');\n  const known = await env.BANK.get('st:' + state);\n  if (!known) return page('Abgelaufen', 'Diese Anmeldung ist abgelaufen. Bitte in der App erneut „Mit ING verbinden“ tippen.');\n  try {\n    const s = await eb_('POST', '/sessions', { code }, env);\n    const out = {\n      session_id: s.session_id,\n      valid_until: s.access && s.access.valid_until,\n      accounts: (s.accounts || []).map((a) => ({ uid: a.uid, iban: a.account_id && a.account_id.iban, name: a.name || a.product || '', product: a.product || '', currency: a.currency || 'EUR' }))\n    };\n    await env.BANK.put('ses:' + state, JSON.stringify(out), { expirationTtl: 3600 });\n    await env.BANK.delete('st:' + state);\n    return page('ING verbunden ✓', 'Du kannst dieses Fenster schließen und zur Finanzen-App zurückwechseln. Die Umsätze werden dort geladen.');\n  } catch (e) {\n    return page('Fehler', esc(e.message));\n  }\n}\n\nfunction esc(s) { return String(s).replace(/[&<>\"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c])); }\n\n/* ---------- Enable Banking API mit JWT (RS256) ---------- */\nlet keyCache = null, keyPem = '';\nasync function eb_(method, path, body, env) {\n  const jwt = await makeJwt(env);\n  const res = await fetch(API + path, {\n    method,\n    headers: Object.assign({ authorization: 'Bearer ' + jwt }, body ? { 'content-type': 'application/json' } : {}),\n    body: body ? JSON.stringify(body) : undefined\n  });\n  const text = await res.text();\n  let data = null;\n  try { data = JSON.parse(text); } catch (e) { data = null; }\n  if (!res.ok) throw new Error('Enable Banking ' + res.status + ': ' + ((data && (data.message || data.detail || data.error)) || text.slice(0, 200)));\n  return data || {};\n}\n\nasync function makeJwt(env) {\n  if (!env.EB_APP_ID || !env.EB_KEY) throw new Error('EB_APP_ID/EB_KEY fehlen');\n  if (!keyCache || keyPem !== env.EB_KEY) { keyCache = await importKey(env.EB_KEY); keyPem = env.EB_KEY; }\n  const now = Math.floor(Date.now() / 1000);\n  const enc = (o) => b64url(new TextEncoder().encode(JSON.stringify(o)));\n  const data = enc({ typ: 'JWT', alg: 'RS256', kid: env.EB_APP_ID }) + '.' + enc({ iss: 'enablebanking.com', aud: 'api.enablebanking.com', iat: now, exp: now + 3600 });\n  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', keyCache, new TextEncoder().encode(data));\n  return data + '.' + b64url(new Uint8Array(sig));\n}\n\nfunction b64url(bytes) {\n  let s = '';\n  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);\n  return btoa(s).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\n}\n\nasync function importKey(pem) {\n  const isPkcs1 = /BEGIN RSA PRIVATE KEY/.test(pem);\n  const b64 = pem.replace(/-----[^-]+-----/g, '').replace(/\\s+/g, '');\n  let der = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));\n  if (isPkcs1) der = pkcs1to8(der);\n  return crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);\n}\n\n/* PKCS#1 (BEGIN RSA PRIVATE KEY) in PKCS#8 einpacken */\nfunction pkcs1to8(pk1) {\n  const len = (n) => (n < 128 ? [n] : n < 256 ? [0x81, n] : n < 65536 ? [0x82, n >> 8, n & 255] : [0x83, n >> 16, (n >> 8) & 255, n & 255]);\n  const algo = [0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];\n  const oct = [0x04].concat(len(pk1.length));\n  const inner = [0x02, 0x01, 0x00].concat(algo, oct);\n  const total = inner.length + pk1.length;\n  const out = new Uint8Array(1 + len(total).length + total);\n  out.set([0x30].concat(len(total)), 0);\n  let o = 1 + len(total).length;\n  out.set(inner, o); o += inner.length;\n  out.set(pk1, o);\n  return out;\n}\n";
-const RELAY_VERSION = 1;
+const APP_VERSION = '1.1.0';
+const RELAY_CODE = "/* Finanzen – Weiterleitung (Cloudflare Worker), Version 2\n *\n * 1) Reicht Kontoumsätze der ING über Enable Banking (PSD2, nur Lesen) an die Finanzen-App durch.\n *    Speichert keine Umsätze. Nur die Sitzungs-ID nach der Bank-Bestätigung liegt kurz (1 Std.) im KV.\n * 2) Liest Lohnzettel (Foto/PDF) mit Claude aus (/ai/slip). Das Bild wird nicht gespeichert.\n *\n * Geheimnisse (Einstellungen → Variablen und Geheimnisse):\n *   EB_APP_ID  Application-ID aus dem Enable-Banking-Control-Panel\n *   EB_KEY     privater Schlüssel (.pem, kompletter Inhalt)\n *   APP_KEY    eigenes Passwort; die App schickt es bei jeder Anfrage mit\n *   ANTHROPIC_API_KEY  (optional) für das Auslesen von Lohnzetteln\n *   AI_BUDGET_USD      (optional) Monatsbudget für Claude, Standard 1\n * Bindung: KV-Namespace mit dem Variablennamen BANK\n * Redirect-URL in Enable Banking: <Adresse dieses Workers>/cb\n */\nconst VERSION = 2;\nconst AI_URL = 'https://api.anthropic.com/v1/messages';\nconst AI_MODEL = 'claude-sonnet-5-5';\nconst AI_PRICE = [2, 10]; // $ je Million Token (Eingabe, Ausgabe)\nconst API = 'https://api.enablebanking.com';\nconst ORIGINS = ['https://argus100-agent.github.io'];\n\nexport default {\n  async fetch(req, env) {\n    const url = new URL(req.url);\n    const origin = req.headers.get('origin') || '';\n    const cors = {\n      'access-control-allow-origin': ORIGINS.includes(origin) || /^http:\\/\\/(localhost|127\\.0\\.0\\.1)(:\\d+)?$/.test(origin) ? origin : ORIGINS[0],\n      'access-control-allow-methods': 'POST, OPTIONS',\n      'access-control-allow-headers': 'content-type, x-app-key',\n      'access-control-max-age': '86400',\n      'vary': 'origin'\n    };\n    if (req.method === 'OPTIONS') return new Response(null, { headers: cors });\n    if (url.pathname === '/' && req.method === 'GET') {\n      return new Response('Finanzen-Bank-Weiterleitung läuft (v' + VERSION + ')' + (env.EB_APP_ID && env.EB_KEY ? '' : ' · EB_APP_ID/EB_KEY fehlen') + (env.BANK ? '' : ' · KV-Bindung BANK fehlt'), { headers: { 'content-type': 'text/plain; charset=utf-8' } });\n    }\n    if (url.pathname === '/cb' && req.method === 'GET') return callback(url, env);\n\n    const json = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: Object.assign({ 'content-type': 'application/json' }, cors) });\n    if (req.method !== 'POST') return json({ error: 'Nicht gefunden' }, 404);\n    if (env.APP_KEY && req.headers.get('x-app-key') !== env.APP_KEY) return json({ error: 'Falscher App-Schlüssel' }, 401);\n    let body = {};\n    try { body = await req.json(); } catch (e) { body = {}; }\n    try {\n      switch (url.pathname) {\n        case '/ping': {\n          let eb = false, ebErr = '';\n          if (env.EB_APP_ID && env.EB_KEY) {\n            try { const r = await eb_('GET', '/application', null, env); eb = !!r; } catch (e) { ebErr = e.message; }\n          } else ebErr = 'EB_APP_ID/EB_KEY fehlen';\n          return json({ ok: true, v: VERSION, eb, ebErr, kv: !!env.BANK, ai: !!env.ANTHROPIC_API_KEY });\n        }\n        case '/start': {\n          if (!env.BANK) return json({ error: 'KV-Bindung BANK fehlt' }, 500);\n          const name = body.bank || 'ING', country = body.country || 'DE';\n          let maxSec = 180 * 86400;\n          try {\n            const list = await eb_('GET', '/aspsps?country=' + country + '&psu_type=personal', null, env);\n            const a = (list.aspsps || []).find((x) => x.name === name) || (list.aspsps || []).find((x) => String(x.name).toUpperCase().startsWith(name.toUpperCase()));\n            if (a && a.maximum_consent_validity) maxSec = Math.min(maxSec, a.maximum_consent_validity);\n            if (a) body.bankName = a.name;\n          } catch (e) { /* Standardwerte */ }\n          const validUntil = new Date(Date.now() + (maxSec - 3600) * 1000).toISOString();\n          const state = crypto.randomUUID();\n          const r = await eb_('POST', '/auth', {\n            access: { valid_until: validUntil },\n            aspsp: { name: body.bankName || name, country },\n            state,\n            redirect_url: url.origin + '/cb',\n            psu_type: 'personal'\n          }, env);\n          await env.BANK.put('st:' + state, JSON.stringify({ t: Date.now() }), { expirationTtl: 3600 });\n          return json({ url: r.url, state, validUntil });\n        }\n        case '/result': {\n          if (!env.BANK || !body.state) return json({ error: 'state fehlt' }, 400);\n          const v = await env.BANK.get('ses:' + body.state);\n          if (!v) return json({ pending: true });\n          await env.BANK.delete('ses:' + body.state);\n          return json(JSON.parse(v));\n        }\n        case '/tx': {\n          if (!body.account) return json({ error: 'Konto fehlt' }, 400);\n          const all = [];\n          let key = '';\n          for (let i = 0; i < 30; i++) {\n            const q = new URLSearchParams();\n            if (body.from) q.set('date_from', body.from);\n            if (key) q.set('continuation_key', key);\n            const r = await eb_('GET', '/accounts/' + encodeURIComponent(body.account) + '/transactions?' + q.toString(), null, env);\n            for (const t of r.transactions || []) all.push(t);\n            key = r.continuation_key || '';\n            if (!key) break;\n          }\n          return json({ transactions: all });\n        }\n        case '/bal': {\n          if (!body.account) return json({ error: 'Konto fehlt' }, 400);\n          const r = await eb_('GET', '/accounts/' + encodeURIComponent(body.account) + '/balances', null, env);\n          return json({ balances: r.balances || [] });\n        }\n        case '/ai/slip': {\n          if (!env.ANTHROPIC_API_KEY) return json({ error: 'Geheimnis ANTHROPIC_API_KEY im Worker fehlt' }, 501);\n          if (!env.BANK) return json({ error: 'KV-Bindung BANK fehlt' }, 500);\n          const r = await readSlip(env, body);\n          return json(r, r.error ? 502 : 200);\n        }\n        default:\n          return json({ error: 'Nicht gefunden' }, 404);\n      }\n    } catch (e) {\n      return json({ error: e.message || String(e) }, 502);\n    }\n  }\n};\n\n/* Rückkehr von der Bank: Code gegen Sitzung tauschen, Ergebnis kurz für die App ablegen */\nasync function callback(url, env) {\n  const page = (title, text) => new Response('<!doctype html><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>' + title + '<\/title><body style=\"font:17px -apple-system,system-ui,sans-serif;background:#0B1210;color:#E9F1EC;padding:40px 24px;text-align:center\"><h1 style=\"font-size:24px\">' + title + '<\/h1><p>' + text + '<\/p><\/body>', { headers: { 'content-type': 'text/html; charset=utf-8' } });\n  const code = url.searchParams.get('code'), state = url.searchParams.get('state');\n  if (url.searchParams.get('error')) return page('Abgebrochen', 'Die Bank hat die Freigabe nicht erteilt (' + esc(url.searchParams.get('error_description') || url.searchParams.get('error')) + '). Du kannst es in der App erneut versuchen.');\n  if (!code || !state || !env.BANK) return page('Fehler', 'Es fehlt ein Teil der Antwort. Bitte in der App erneut verbinden.');\n  const known = await env.BANK.get('st:' + state);\n  if (!known) return page('Abgelaufen', 'Diese Anmeldung ist abgelaufen. Bitte in der App erneut „Mit ING verbinden“ tippen.');\n  try {\n    const s = await eb_('POST', '/sessions', { code }, env);\n    const out = {\n      session_id: s.session_id,\n      valid_until: s.access && s.access.valid_until,\n      accounts: (s.accounts || []).map((a) => ({ uid: a.uid, iban: a.account_id && a.account_id.iban, name: a.name || a.product || '', product: a.product || '', currency: a.currency || 'EUR' }))\n    };\n    await env.BANK.put('ses:' + state, JSON.stringify(out), { expirationTtl: 3600 });\n    await env.BANK.delete('st:' + state);\n    return page('ING verbunden ✓', 'Du kannst dieses Fenster schließen und zur Finanzen-App zurückwechseln. Die Umsätze werden dort geladen.');\n  } catch (e) {\n    return page('Fehler', esc(e.message));\n  }\n}\n\n/* ---------- Lohnzettel mit Claude auslesen ---------- */\nconst SLIP_PROMPT = `Du liest eine deutsche Entgeltabrechnung (Lohnzettel) und gibst NUR ein JSON-Objekt zurück, ohne Text davor oder danach.\nLies Zahlen exakt ab (Komma = Dezimaltrennzeichen, Minus hinten = Abzug). Unlesbares = null. Nichts erfinden.\nSchema:\n{\n \"abrechnungsmonat\": \"YYYY-MM\",            // Monat im Kopf („Entgeltabrechnung Monat MM/YYYY“)\n \"arbeitgeber\": \"…\",\n \"steuerklasse\": \"1\", \"kinderfreibetraege\": \"0,0\", \"sv_schluessel\": \"3111\", \"krankenkasse_kuerzel\": null,\n \"entgeltgruppe\": \"3\", \"stufe\": \"0\", \"stundenentgelt\": 17.20, \"waz\": null,  // „EGr/GrStufe“, „Std.-Entg“, „WAZ“\n \"steuer_sv_tage\": \"30/20\",\n \"posten\": [ { \"monat\": \"YYYY-MM\", \"name\": \"Monatsgrundentgelt\", \"eigenschaften\": \"LSG\", \"anzahl\": 60.00, \"satz\": 17.20, \"betrag\": 1032.00 } ],\n   // alle Bezüge (auch Zulagen, Zuschläge, Einmalzahlungen wie 13. Monatsentgelt, Urlaubsgeld) mit dem Monat, zu dem sie gehören („Nachberechnung für Monat MM/YYYY“ bzw. laufender Monat)\n \"abzuege\": [ { \"monat\": \"YYYY-MM\", \"name\": \"Krankenversicherung\", \"basis\": 800.00, \"betrag\": 69.16 } ],  // Beträge positiv\n \"gesamtbrutto\": { \"YYYY-MM\": 1100.00 },\n \"nettoentgelt\": { \"YYYY-MM\": 950.00 },\n \"auszahlung\": 950.00,\n \"jahressummen\": { \"steuerbrutto\": null, \"lohnsteuer\": null, \"krankenversicherung\": null, \"rentenversicherung\": null, \"arbeitslosenversicherung\": null, \"pflegeversicherung\": null },\n \"hinweise\": \"kurze Auffälligkeiten oder wichtige Texte auf dem Zettel, sonst leer\"\n}\nLass Name, Adresse, IBAN, Steuer-ID, Personal- und RV-Nummer weg.`;\n\nasync function readSlip(env, body) {\n  const month = new Date().toISOString().slice(0, 7);\n  const budget = Number(env.AI_BUDGET_USD) || 1;\n  const use = JSON.parse((await env.BANK.get('ai')) || '{}');\n  const usd = use.m === month ? use.usd || 0 : 0;\n  if (usd >= budget) return { error: 'Monatsbudget von ' + budget + ' $ für Claude erreicht' };\n  const files = Array.isArray(body.files) ? body.files.slice(0, 4) : [];\n  if (!files.length) return { error: 'Kein Bild' };\n  const content = files.map((f) => f.type === 'application/pdf'\n    ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: f.data } }\n    : { type: 'image', source: { type: 'base64', media_type: f.type || 'image/jpeg', data: f.data } });\n  content.push({ type: 'text', text: 'Lies diese Entgeltabrechnung' + (files.length > 1 ? ' (mehrere Seiten)' : '') + ' aus.' });\n  const res = await fetch(AI_URL, {\n    method: 'POST',\n    headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },\n    body: JSON.stringify({ model: AI_MODEL, max_tokens: 8000, output_config: { effort: 'low' }, system: SLIP_PROMPT, messages: [{ role: 'user', content }] })\n  });\n  const j = await res.json().catch(() => ({}));\n  if (!res.ok) return { error: 'Claude: ' + ((j.error && j.error.message) || 'HTTP ' + res.status) };\n  const u = j.usage || {};\n  const cost = ((u.input_tokens || 0) * AI_PRICE[0] + (u.output_tokens || 0) * AI_PRICE[1]) / 1e6;\n  await env.BANK.put('ai', JSON.stringify({ m: month, usd: usd + cost, n: (use.m === month ? use.n || 0 : 0) + 1 }));\n  if (j.stop_reason === 'max_tokens') return { error: 'Antwort abgeschnitten – bitte nochmal' };\n  const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\\n');\n  const m = text.match(/\\{[\\s\\S]*\\}/);\n  if (!m) return { error: 'Keine lesbare Antwort' };\n  try { return { slip: JSON.parse(m[0]), usd: Math.round(cost * 10000) / 10000, month_usd: Math.round((usd + cost) * 10000) / 10000 }; } catch (e) { return { error: 'Antwort war kein gültiges JSON' }; }\n}\n\nfunction esc(s) { return String(s).replace(/[&<>\"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c])); }\n\n/* ---------- Enable Banking API mit JWT (RS256) ---------- */\nlet keyCache = null, keyPem = '';\nasync function eb_(method, path, body, env) {\n  const jwt = await makeJwt(env);\n  const res = await fetch(API + path, {\n    method,\n    headers: Object.assign({ authorization: 'Bearer ' + jwt }, body ? { 'content-type': 'application/json' } : {}),\n    body: body ? JSON.stringify(body) : undefined\n  });\n  const text = await res.text();\n  let data = null;\n  try { data = JSON.parse(text); } catch (e) { data = null; }\n  if (!res.ok) throw new Error('Enable Banking ' + res.status + ': ' + ((data && (data.message || data.detail || data.error)) || text.slice(0, 200)));\n  return data || {};\n}\n\nasync function makeJwt(env) {\n  if (!env.EB_APP_ID || !env.EB_KEY) throw new Error('EB_APP_ID/EB_KEY fehlen');\n  if (!keyCache || keyPem !== env.EB_KEY) { keyCache = await importKey(env.EB_KEY); keyPem = env.EB_KEY; }\n  const now = Math.floor(Date.now() / 1000);\n  const enc = (o) => b64url(new TextEncoder().encode(JSON.stringify(o)));\n  const data = enc({ typ: 'JWT', alg: 'RS256', kid: env.EB_APP_ID }) + '.' + enc({ iss: 'enablebanking.com', aud: 'api.enablebanking.com', iat: now, exp: now + 3600 });\n  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', keyCache, new TextEncoder().encode(data));\n  return data + '.' + b64url(new Uint8Array(sig));\n}\n\nfunction b64url(bytes) {\n  let s = '';\n  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);\n  return btoa(s).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\n}\n\nasync function importKey(pem) {\n  const isPkcs1 = /BEGIN RSA PRIVATE KEY/.test(pem);\n  const b64 = pem.replace(/-----[^-]+-----/g, '').replace(/\\s+/g, '');\n  let der = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));\n  if (isPkcs1) der = pkcs1to8(der);\n  return crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);\n}\n\n/* PKCS#1 (BEGIN RSA PRIVATE KEY) in PKCS#8 einpacken */\nfunction pkcs1to8(pk1) {\n  const len = (n) => (n < 128 ? [n] : n < 256 ? [0x81, n] : n < 65536 ? [0x82, n >> 8, n & 255] : [0x83, n >> 16, (n >> 8) & 255, n & 255]);\n  const algo = [0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00];\n  const oct = [0x04].concat(len(pk1.length));\n  const inner = [0x02, 0x01, 0x00].concat(algo, oct);\n  const total = inner.length + pk1.length;\n  const out = new Uint8Array(1 + len(total).length + total);\n  out.set([0x30].concat(len(total)), 0);\n  let o = 1 + len(total).length;\n  out.set(inner, o); o += inner.length;\n  out.set(pk1, o);\n  return out;\n}\n";
+const RELAY_VERSION = 2;
 
 /* Standardwerte (aus den Entgeltabrechnungen und dem Tarifvertrag Deutsche Post, Stand 2026) */
 const DEFAULTS = {
@@ -630,7 +653,7 @@ function dhlMonth(m) {
 /* Echtes Netto für einen Arbeitsmonat: aus der eingetragenen Abrechnung, sonst aus den Gehaltseingängen */
 function dhlActual(m) {
   const ps = S.payslips[m];
-  if (ps && ps.netto > 0) return { net: ps.netto, sonder: ps.sonder || 0, src: 'Abrechnung' };
+  if (ps && ps.netto > 0) return { net: r2(ps.netto + (ps.korr || 0)), sonder: ps.sonder || 0, src: ps.src === 'Lohnzettel' ? 'Lohnzettel' : 'Abrechnung' };
   const credits = typeof bankTxList === 'function' ? bankTxList().filter((t) => t.kind === 'lohn_dhl' && t.workMonth === m) : [];
   if (credits.length) return { net: r2(sum(credits, (t) => t.amt)), sonder: ps && ps.sonder ? ps.sonder : 0, src: 'Bank' };
   return null;
@@ -1298,6 +1321,7 @@ VIEWS.start = function () {
   h += hintsCard();
   h += goalCard(m);
   h += quickAdd();
+  h += tipsCard(1);
   // Zeitraum
   let p = seg('period', [['tag', 'Tag'], ['woche', 'Woche'], ['monat', 'Monat'], ['jahr', 'Jahr']], UI.period);
   p += '<p class="eyebrow mt">' + pLabel + (UI.period === 'monat' || UI.period === 'jahr' ? ' bis heute' : '') + '</p>';
@@ -1343,6 +1367,7 @@ function hintsCard() {
   const openF = list.filter((t) => t.kind === 'vater' && !t.matched);
   const check = list.filter((t) => t.kind === 'pruefen');
   const past = S.shifts.filter((x) => x.plan && x.date < today());
+  if (S.slipAlert) out.push(['file-text', 'Lohnzettel ' + S.slipAlert.abr.slice(5) + '/' + S.slipAlert.abr.slice(0, 4) + ': ' + S.slipAlert.items[0] + (S.slipAlert.items.length > 1 ? ' (+' + (S.slipAlert.items.length - 1) + ')' : ''), 'slip-alert', '']);
   if (past.length) out.push(['calendar-clock', past.length + ' geplante Schicht' + (past.length > 1 ? 'en' : '') + ' liegt in der Vergangenheit – gearbeitet?', 'tab', 'arbeit']);
   if (openF.length) out.push(['hand-coins', openF.length + ' Überweisung' + (openF.length > 1 ? 'en' : '') + ' vom Vater ohne passende Ausgabe – zuordnen', 'geld-sub', 'erstattung']);
   if (check.length) out.push(['circle-help', check.length + ' Zahlungseingang' + (check.length > 1 ? 'e' : '') + ' prüfen (Einkommen oder nicht?)', 'geld-sub', 'pruefen']);
@@ -1383,6 +1408,7 @@ VIEWS.arbeit = function () {
   } else d += '<p class="muted">Keine DHL-Schichten in diesem Monat.</p>';
   h += card(d);
   h += hoursCheckCard(m, dm);
+  h += slipUploadCard();
   // Dressdreams
   const dd = S.shifts.filter((x) => x.job === 'dd' && !x.plan && monthOf(x.date) === m);
   const st = S.streams.filter((x) => monthOf(x.date) === m);
@@ -1406,7 +1432,7 @@ VIEWS.arbeit = function () {
       const net = x.job === 'dd' ? c.brutto : (x.plan ? null : r2(c.brutto * dm.factor));
       const pauseT = c.pause ? ' · Pause ' + c.pause : '';
       const slip = x.slip != null && x.slip !== '' ? (Math.abs(num(x.slip) - c.h) >= 0.05 ? ' · <em class="neg">Zettel ' + nf2.format(num(x.slip)) + ' Std.</em>' : ' · Zettel ✓') : '';
-      l += '<button class="entry' + (x.plan ? ' is-plan' : '') + '" data-act="shift-edit" data-v="' + x.id + '"><span class="e-ic p-' + x.job + '">' + icon(x.job === 'dhl' ? 'package' : 'shirt') + '</span><span class="e-m"><b>' + dLabel(x.date) + ' · ' + JOB[x.job] + (x.plan ? ' <span class="tag">geplant</span>' : '') + '</b><small>' + x.start + '–' + x.end + pauseT + ' · ' + nf2.format(r2(c.h)) + ' Std.' + slip + '</small></span><span class="e-r">' + (net == null ? '<small>geplant</small>' : (x.job === 'dhl' && !dm.act ? '≈ ' : '') + eur(net)) + '</span></button>';
+      l += '<button class="entry' + (x.plan ? ' is-plan' : '') + '" data-act="shift-edit" data-v="' + x.id + '"><span class="e-ic p-' + x.job + '">' + icon(x.job === 'dhl' ? 'package' : 'shirt') + '</span><span class="e-m"><b>' + dLabel(x.date) + ' · ' + JOB[x.job] + (x.plan ? ' <span class="tag">geplant</span>' : '') + '</b><small>' + x.start + '–' + x.end + ' · ' + nf2.format(r2(c.h)) + ' Std.' + pauseT + slip + '</small></span><span class="e-r">' + (net == null ? '<small>geplant</small>' : (x.job === 'dhl' && !dm.act ? '≈ ' : '') + eur(net)) + '</span></button>';
     }
   }
   h += card(l);
@@ -1517,7 +1543,7 @@ function openStream(x) {
   x = x || { date: today(), umsatz: '', pct: S.settings.dd.pct };
   openSheet(x.id ? 'Livestream bearbeiten' : 'Livestream', '<form id="f-stream">' +
     '<div class="grid2">' + field('Datum', inp('date', x.date, 'date')) + field('Provision %', moneyInp('pct', x.pct != null ? x.pct : S.settings.dd.pct)) + '</div>' +
-    field('Tagesumsatz (€)', moneyInp('umsatz', x.umsatz, ' placeholder="z. B. 7000" autofocus')) +
+    '<div class="grid2">' + field('Tagesumsatz (€)', moneyInp('umsatz', x.umsatz, ' placeholder="z. B. 7000" autofocus')) + field('Dauer (Std.)', moneyInp('hours', x.hours, ' placeholder="optional"'), 'für € pro Stunde') + '</div>' +
     field('Notiz', inp('note', x.note || '', 'text', ' placeholder="optional"')) +
     '<div id="st-prev" class="prev"></div>' +
     '<div class="sh-actions">' + (x.id ? '<button type="button" class="btn ghost danger" data-act="stream-del" data-v="' + x.id + '">' + icon('trash-2') + 'Löschen</button>' : '') + '<button type="submit" class="btn primary">' + icon('check') + 'Speichern</button></div>' +
@@ -1530,6 +1556,7 @@ function openStream(x) {
       const u = num(fd.umsatz), p = num(fd.pct);
       if (isNaN(u) || u < 0) { toast('Bitte Tagesumsatz eintragen'); return false; }
       const s = { id: fd.id || uid(), date: fd.date || today(), umsatz: u, pct: isNaN(p) ? S.settings.dd.pct : p, note: (fd.note || '').trim() };
+      const hh = num(fd.hours); if (!isNaN(hh) && hh > 0) s.hours = hh;
       const i = S.streams.findIndex((y) => y.id === s.id);
       if (i >= 0) S.streams[i] = s; else S.streams.push(s);
       save(); UI.month = monthOf(s.date);
@@ -1554,7 +1581,7 @@ function openSlip(m) {
       const o = {};
       for (const k of ['hours', 'sat', 'days', 'brutto', 'netto', 'sonder']) { const v = num(fd[k]); if (!isNaN(v)) o[k] = v; }
       if (fd.note) o.note = fd.note.trim();
-      S.payslips[m] = o; save();
+      S.payslips[m] = Object.assign({}, S.payslips[m] || {}, o); for (const k of ['hours', 'sat', 'days', 'brutto', 'netto', 'sonder']) if (o[k] == null) delete S.payslips[m][k]; save();
       toast('Abrechnung gespeichert');
       return true;
     }
@@ -1753,6 +1780,7 @@ VIEWS.ziel = function () {
   if (hist[hist.length - 1].reached) streak++;
   let h = head('Ziel', eur(S.settings.goal, 0) + ' netto pro Monat', '<button class="icon-btn" data-act="goal-edit" aria-label="Ziel ändern">' + icon('pencil') + '</button>');
   h += goalCard(cur);
+  h += tipsCard();
   h += card('<div class="card-h"><h3>Letzte 12 Monate</h3></div>' + histChart(hist) +
     '<div class="stats3">' + stat('Geschafft', reached.length + ' von ' + past.length, past.length && reached.length / past.length >= 0.5 ? 'ok' : '') + stat('Ø Einkommen', eur(active.length ? sum(active, (x) => x.income) / active.length : 0, 0)) + stat('Serie', streak + ' Mon.') + '</div>' +
     (past.length ? '<p class="tiny">Gezählt werden Monate mit Einkommen in der App (Schichten oder Gehalt auf dem Konto). Der laufende Monat zählt erst am Monatsende.</p>' : ''));
@@ -1763,7 +1791,7 @@ VIEWS.ziel = function () {
   }
   t += '</div><p class="tiny">Quote = Sparquote (was vom Einkommen übrig bleibt). Ziel ' + S.settings.savePct + ' %.</p>';
   h += card(t);
-  const y = summarize(today().slice(0, 4) + '-01-01', today());
+  const y = summarize(today().slice(0, 4) + '-01-01', today().slice(0, 4) + '-12-31');
   h += card('<div class="card-h"><h3>Jahr ' + today().slice(0, 4) + ' bis heute</h3></div><div class="stats3">' + stat('Einkommen', eur(y.income, 0)) + stat('Ausgaben', eur(y.spent, 0)) + stat('Übrig', eurS(y.saldo), y.saldo >= 0 ? 'ok' : 'warn') + '</div>' +
     '<div class="split">' + Object.keys(y.byJob).filter((k) => y.byJob[k]).map((k) => '<span class="pill p-' + k + '">' + JOB[k] + ' ' + eur(y.byJob[k], 0) + '</span>').join('') + '</div>');
   return h;
@@ -1790,7 +1818,8 @@ function histChart(hist) {
 const MEHR = [
   ['dhlq', 'help-circle', 'Fragen an den Standortleiter', 'Weihnachtsgeld, Urlaubsgeld, Stunden …'],
   ['tipps', 'lightbulb', 'Geld-Tipps DHL', 'Steuer zurück, Zuschläge, Abzüge'],
-  ['bank', 'landmark', 'Bank (ING)', 'Verbindung über Enable Banking'],
+  ['slips', 'file-text', 'Lohnzettel', 'Hochladen, auslesen, Änderungen'],
+  ['bank', 'landmark', 'Weiterleitung & Bank', 'ING über Enable Banking, Lohnzettel-Leser'],
   ['einst', 'settings', 'Einstellungen', 'Löhne, Ziel, Namen für Erstattungen'],
   ['backup', 'hard-drive-download', 'Backup', 'Daten sichern und wiederherstellen'],
   ['info', 'info', 'Über die App', 'Version, Datenschutz, Quellen']
@@ -1833,7 +1862,7 @@ MEHR_VIEWS.tipps = function () {
 MEHR_VIEWS.bank = function () {
   const b = S.settings.bank;
   const cd = consentDaysLeft();
-  let h = head('Bank', 'ING über Enable Banking');
+  let h = head('Weiterleitung', 'Bank (ING) und Lohnzettel-Leser');
   let s = '<div class="card-h"><h3>Status</h3>' + (b.session ? '<span class="tag ok">' + icon('check') + 'verbunden</span>' : '<span class="tag">nicht verbunden</span>') + '</div>';
   if (b.session) {
     s += b.accounts.map((a) => row(esc(a.name) + ' ' + esc(a.iban), a.balance ? eur(a.balance.amount) : '')).join('');
@@ -1852,9 +1881,9 @@ MEHR_VIEWS.bank = function () {
     '<li><b>Worker anlegen:</b> Cloudflare → Workers &amp; Pages → Erstellen → Worker „Hello World“, Name <code>finanzen-bank</code> → Deploy → „Code bearbeiten“, alles löschen, den Code einfügen (Knopf unten) → Deploy.</li>' +
     '<li><b>Speicher:</b> Cloudflare → Storage &amp; Databases → KV → Namespace <code>finanzen-bank</code> anlegen. Im Worker → Einstellungen → Bindungen → KV-Namespace: Variablenname <code>BANK</code> → <code>finanzen-bank</code>.</li>' +
     '<li><b>Enable Banking:</b> auf enablebanking.com/cp kostenlos registrieren → Applications → „Add a new application“: Umgebung <i>Production</i>, Name „Finanzen“, Redirect-URL = Adresse deines Workers + <code>/cb</code>, privaten Schlüssel im Browser erzeugen lassen und die .pem-Datei speichern. Die Application-ID notieren. Danach bei der Application „Link accounts“ → ING → in der ING-App bestätigen (nötig für die kostenlose Nutzung mit eigenen Konten).</li>' +
-    '<li><b>Geheimnisse im Worker</b> (Einstellungen → Variablen und Geheimnisse, Typ „Geheimnis“): <code>EB_APP_ID</code> = Application-ID, <code>EB_KEY</code> = kompletter Inhalt der .pem-Datei, <code>APP_KEY</code> = ein eigenes langes Passwort.</li>' +
+    '<li><b>Geheimnisse im Worker</b> (Einstellungen → Variablen und Geheimnisse, Typ „Geheimnis“): <code>EB_APP_ID</code> = Application-ID, <code>EB_KEY</code> = kompletter Inhalt der .pem-Datei, <code>APP_KEY</code> = ein eigenes langes Passwort, für den Lohnzettel-Leser zusätzlich <code>ANTHROPIC_API_KEY</code> (du kannst denselben Schlüssel wie bei Protokoll nehmen; ein Lohnzettel kostet ca. 1–2 Cent, Obergrenze 1 $ im Monat).</li>' +
     '<li><b>Hier eintragen:</b> Worker-Adresse und APP_KEY oben speichern → „Testen“ → „Mit ING verbinden“ → in der ING-App bestätigen → zurück zur Finanzen-App wechseln.</li></ol>' +
-    '<p class="tiny">Die Freigabe gilt bis zu 180 Tage, danach einmal neu verbinden (die App erinnert dich). Nur Lesezugriff – mit der Verbindung kann niemand Geld bewegen. Deine Umsätze werden nur durchgereicht und bleiben auf deinem iPhone.</p>' +
+    '<p class="tiny">Nur Lohnzettel, ohne Bank? Dann reichen Schritt 1, 2 und 4 (ohne EB_APP_ID/EB_KEY). Die Freigabe der Bank gilt bis zu 180 Tage, danach einmal neu verbinden (die App erinnert dich). Nur Lesezugriff – mit der Verbindung kann niemand Geld bewegen. Deine Umsätze werden nur durchgereicht und bleiben auf deinem iPhone.</p>' +
     '<button class="btn wide" data-act="relay-copy">' + icon('copy') + 'Worker-Code kopieren (Version ' + RELAY_VERSION + ')</button></details>';
   return h;
 };
@@ -1882,6 +1911,351 @@ MEHR_VIEWS.backup = function () {
 MEHR_VIEWS.info = function () {
   return head('Über die App', 'Finanzen ' + APP_VERSION) + card('<p>Deine Daten (Schichten, Umsätze, Namen) bleiben auf diesem iPhone. Der Code der App ist öffentlich auf GitHub, enthält aber keine persönlichen Daten.</p><p class="tiny">DHL-Werte: Entgelttarifvertrag Deutsche Post AG (EGr 3, Stufe 0 ab 01.04.2026: 17,20 €/Std.), Regionalzulage, Samstagszuschlag 10 % (13–20 Uhr), Entschädigung Zustelldienst 1,02 €/Tag. Abzüge: Übergangsbereich 603,01–2.000 € (2026), Einkommensteuertarif 2026 (§ 32a EStG, Grundfreibetrag 12.348 €). Pausen: § 4 ArbZG. Netto ist eine Schätzung und wird mit dem echten Gehalt korrigiert. Icons: Lucide (ISC).</p>');
 };
+
+/* ---- slip.js ---- */
+/* =========================================================
+   Lohnzettel: hochladen (Foto/PDF), mit Claude auslesen (über die eigene Weiterleitung),
+   Werte übernehmen, Änderungen erkennen und melden
+   ========================================================= */
+
+/* Datei → {type, data(base64)}; Fotos werden verkleinert */
+function fileToPayload(file) {
+  return new Promise((res, rej) => {
+    if (file.type === 'application/pdf') {
+      if (file.size > 8e6) { rej(new Error('PDF ist größer als 8 MB')); return; }
+      const r = new FileReader();
+      r.onload = () => res({ type: 'application/pdf', data: String(r.result).split(',')[1], preview: null });
+      r.onerror = () => rej(r.error);
+      r.readAsDataURL(file);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 2000, f = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * f); c.height = Math.round(img.height * f);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const du = c.toDataURL('image/jpeg', 0.85);
+      URL.revokeObjectURL(url);
+      res({ type: 'image/jpeg', data: du.split(',')[1], preview: du });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Bild konnte nicht gelesen werden')); };
+    img.src = url;
+  });
+}
+
+const RX = {
+  grund: /grundentgelt|stundenlohn|grundlohn/i,
+  region: /regionalzulage/i,
+  sat: /samstag/i,
+  zust: /zustelldienst|zustell/i,
+  night: /nacht/i,
+  sonder: /einmal|13\.|jahressonder|weihnacht|urlaubsgeld|pr[äa]mie|sonderzahlung/i,
+  kv: /kranken/i, rv: /renten/i, av: /arbeitslos/i, pv: /pflege/i, lst: /lohnsteuer/i
+};
+const n2 = (v) => (v == null || v === '' || isNaN(Number(v)) ? null : Number(v));
+
+/* Lohnzettel auswerten: Monate, Sätze, Änderungen, Hinweise */
+function analyzeSlip(slip) {
+  const set = S.settings;
+  const posten = (slip.posten || []).map((p) => ({ monat: p.monat || slip.abrechnungsmonat, name: String(p.name || ''), eig: String(p.eigenschaften || ''), anzahl: n2(p.anzahl), satz: n2(p.satz), betrag: n2(p.betrag) || 0 }));
+  const abz = (slip.abzuege || []).map((a) => ({ monat: a.monat || slip.abrechnungsmonat, name: String(a.name || ''), basis: n2(a.basis), betrag: Math.abs(n2(a.betrag) || 0) }));
+  const months = {};
+  const M = (m) => (months[m] = months[m] || { m, hours: 0, sat: 0, days: 0, brutto: 0, sonder: 0, ded: 0, main: false, items: [] });
+  for (const p of posten) {
+    const o = M(p.monat);
+    o.items.push(p);
+    o.brutto = r2(o.brutto + p.betrag);
+    if (RX.grund.test(p.name)) { o.hours = r2(o.hours + (p.anzahl || 0)); o.main = true; }
+    else if (RX.sat.test(p.name)) o.sat = r2(o.sat + (p.anzahl || 0));
+    else if (RX.zust.test(p.name)) o.days = r2(o.days + (p.anzahl || 0));
+    if (RX.sonder.test(p.name) || /E/.test(p.eig)) o.sonder = r2(o.sonder + p.betrag);
+  }
+  for (const a of abz) { const o = M(a.monat); o.ded = r2(o.ded + a.betrag); }
+  const gb = slip.gesamtbrutto || {}, nb = slip.nettoentgelt || {};
+  const warn = [];
+  for (const m of Object.keys(months)) {
+    const o = months[m];
+    if (n2(gb[m]) != null) { if (o.main && Math.abs(n2(gb[m]) - o.brutto) > 0.05) warn.push('Summe der Bezüge (' + eur(o.brutto) + ') passt nicht zum Gesamtbrutto ' + monthName(m) + ' (' + eur(n2(gb[m])) + ') – bitte Werte prüfen.'); o.brutto = n2(gb[m]); }
+    o.netto = n2(nb[m]) != null ? n2(nb[m]) : (o.main ? r2(o.brutto - o.ded) : null);
+  }
+  const mains = Object.values(months).filter((o) => o.main);
+  if (mains.length === 1 && Object.keys(months).length === 1 && n2(slip.auszahlung) != null) mains[0].netto = n2(slip.auszahlung);
+
+  // Sätze, die sich ändern können
+  const rates = {};
+  const first = (rx) => posten.find((p) => rx.test(p.name) && p.satz);
+  const g = first(RX.grund); if (g) rates.rate = g.satz;
+  const rz = first(RX.region); if (rz) rates.region = rz.satz;
+  const sa = first(RX.sat); if (sa) rates.satPct = r2(sa.satz / (rates.rate || set.dhl.rate) * 100);
+  const zu = first(RX.zust); if (zu) rates.zustell = zu.satz;
+  const kv = abz.find((a) => RX.kv.test(a.name) && a.basis > 50);
+  if (kv) rates.kvZ = Math.round((kv.betrag / kv.basis * 100 - set.sv.kv) * 1000) / 1000;
+  const pv = abz.find((a) => RX.pv.test(a.name) && a.basis > 50);
+  if (pv) { const pct = pv.betrag / pv.basis * 100; rates.pvKl = pct > set.sv.pv + 0.3; }
+
+  const changes = [];
+  const add = (key, label, oldV, newV, fmt, apply) => changes.push({ key, label, old: oldV, nw: newV, txt: label + ': ' + fmt(oldV) + ' → ' + fmt(newV) + (typeof oldV === 'number' && oldV ? ' (' + (newV > oldV ? '+' : '') + nf1.format((newV / oldV - 1) * 100) + ' %)' : ''), apply });
+  if (rates.rate && Math.abs(rates.rate - set.dhl.rate) >= 0.005) add('rate', 'Stundenlohn', set.dhl.rate, rates.rate, eur, () => { set.dhl.rate = rates.rate; });
+  if (rates.region != null && Math.abs(rates.region - set.dhl.region) >= 0.005) add('region', 'Regionalzulage je Std.', set.dhl.region, rates.region, eur, () => { set.dhl.region = rates.region; });
+  if (rates.satPct && Math.abs(rates.satPct - set.dhl.satPct) >= 0.2) add('satPct', 'Samstagszuschlag', set.dhl.satPct, Math.round(rates.satPct), (v) => nf1.format(v) + ' %', () => { set.dhl.satPct = Math.round(rates.satPct); });
+  if (rates.zustell && Math.abs(rates.zustell - set.dhl.zustell) >= 0.005) add('zustell', 'Entschädigung Zustelldienst je Tag', set.dhl.zustell, rates.zustell, eur, () => { set.dhl.zustell = rates.zustell; });
+  if (rates.kvZ != null && rates.kvZ > 0 && rates.kvZ < 3 && Math.abs(rates.kvZ - set.sv.kvZ) >= 0.02) add('kvZ', 'KV-Zusatzbeitrag (dein Anteil)', set.sv.kvZ, rates.kvZ, (v) => nf2.format(v) + ' %', () => { set.sv.kvZ = rates.kvZ; });
+  if (rates.pvKl != null && rates.pvKl !== set.sv.pvKl) add('pvKl', 'Pflege-Kinderlosenzuschlag', set.sv.pvKl ? 1 : 0, rates.pvKl ? 1 : 0, (v) => (v ? 'ja' : 'nein'), () => { set.sv.pvKl = rates.pvKl; });
+
+  // Stammdaten gegenüber dem letzten Lohnzettel
+  const prev = (S.slips || []).filter((x) => x.abr < slip.abrechnungsmonat).sort((a, b) => (a.abr < b.abr ? 1 : -1))[0];
+  const info = [];
+  if (prev && prev.data) {
+    const pd = prev.data;
+    for (const [k, l] of [['steuerklasse', 'Steuerklasse'], ['sv_schluessel', 'SV-Schlüssel'], ['entgeltgruppe', 'Entgeltgruppe'], ['stufe', 'Stufe'], ['waz', 'Wochenarbeitszeit (WAZ)']]) {
+      if (slip[k] != null && pd[k] != null && String(slip[k]) !== String(pd[k])) info.push(l + ' hat sich geändert: ' + pd[k] + ' → ' + slip[k] + '.');
+    }
+  }
+  // Neue Posten
+  const known = new Set(S.slipNames || []);
+  const news = posten.filter((p) => !known.has(normPosten(p.name))).map((p) => p.name + ' (' + eur(p.betrag) + ')');
+  if ((S.slips || []).length === 0) news.length = 0; // beim ersten Zettel ist alles „neu“
+  // Erwartete Sonderzahlungen
+  const y = (slip.abrechnungsmonat || '').slice(0, 4), mo = (slip.abrechnungsmonat || '').slice(5);
+  const hasSonder = (abr) => (S.slips || []).some((x) => x.abr === abr && x.sonder > 0);
+  const sonderNow = posten.some((p) => RX.sonder.test(p.name) || /E/.test(p.eig));
+  if (mo === '12' && !sonderNow && !hasSonder(y + '-11')) warn.push('Weder auf der November- noch auf der Dezember-Abrechnung steht ein 13. Monatsentgelt. Frag beim Standortleiter oder HR nach (Fragenliste unter Mehr).');
+  if (mo === '08' && !sonderNow && !hasSonder(y + '-07') && !posten.some((p) => /urlaubsgeld/i.test(p.name))) info.push('Kein Urlaubsgeld auf der Juli- oder August-Abrechnung – steht dir anteilig welches zu? (Fragenliste)');
+  if (slip.waz == null || slip.waz === '') info.push('Im Feld „WAZ“ (vereinbarte Wochenstunden) steht nichts – davon hängen Urlaubsgeld und 13. Monatsentgelt ab.');
+  if (sonderNow) info.push('Sonderzahlung erkannt: ' + posten.filter((p) => RX.sonder.test(p.name) || /E/.test(p.eig)).map((p) => p.name + ' ' + eur(p.betrag)).join(', ') + '.');
+  // Stunden gegen die App
+  const hoursCheck = [];
+  for (const o of mains) {
+    const dm = dhlMonth(o.m);
+    if (dm.hours > 0) {
+      const diff = r2(dm.hours - o.hours);
+      hoursCheck.push({ m: o.m, app: r2(dm.hours), slip: o.hours, diff, eur: r2(diff * (set.dhl.rate + set.dhl.region)) });
+    }
+  }
+  return { slip, months, mains, rates, changes, info, warn, news, hoursCheck, prev };
+}
+
+function normPosten(n) { return String(n).toLowerCase().replace(/[^a-zäöüß]/g, ''); }
+
+/* Übernehmen: Abrechnung je Arbeitsmonat, gewählte Änderungen, Lohnzettel speichern */
+async function applySlip(an, accepted, previews) {
+  const id = uid();
+  for (const o of Object.values(an.months)) {
+    const cur = S.payslips[o.m] || {};
+    if (o.main) {
+      S.payslips[o.m] = Object.assign({}, cur, { hours: o.hours, sat: o.sat, days: o.days, brutto: o.brutto, netto: o.netto != null ? o.netto : cur.netto, sonder: o.sonder || 0, src: 'Lohnzettel', slipId: id });
+    } else if (o.netto != null && o.netto !== 0) {
+      // Nachberechnung ohne Stunden (Korrektur) – wird zum Netto des Monats addiert
+      S.payslips[o.m] = Object.assign({}, cur, { korr: r2((cur.korr || 0) + o.netto), slipId: cur.slipId || id });
+    }
+  }
+  for (const c of an.changes) if (accepted.includes(c.key)) c.apply();
+  S.slipNames = Array.from(new Set((S.slipNames || []).concat((an.slip.posten || []).map((p) => normPosten(p.name)))));
+  const js = an.slip.jahressummen || {};
+  if (n2(js.lohnsteuer) != null) S.taxYTD = { year: (an.slip.abrechnungsmonat || today()).slice(0, 4), lst: n2(js.lohnsteuer), brutto: n2(js.steuerbrutto), abr: an.slip.abrechnungsmonat };
+  S.slips = (S.slips || []).filter((x) => x.abr !== an.slip.abrechnungsmonat);
+  const sonder = r2(sum(Object.values(an.months), (o) => o.sonder));
+  S.slips.push({ id, abr: an.slip.abrechnungsmonat, at: Date.now(), auszahlung: n2(an.slip.auszahlung), sonder, months: an.mains.map((o) => o.m), data: an.slip, notes: an.changes.filter((c) => accepted.includes(c.key)).map((c) => c.txt).concat(an.info, an.warn), img: previews && previews.length ? 1 : 0, pdf: !previews || !previews.length });
+  if (previews && previews.length) { try { await dbSet('img:' + id, previews); } catch (e) { /* Bild optional */ } }
+  const alerts = an.changes.filter((c) => accepted.includes(c.key)).map((c) => c.txt).concat(an.warn);
+  if (alerts.length) S.slipAlert = { abr: an.slip.abrechnungsmonat, items: alerts };
+  invalidate(); save();
+}
+
+/* ---------- Oberfläche ---------- */
+function slipUploadCard() {
+  const ready = !!S.settings.bank.relay;
+  return card('<div class="card-h"><h3>' + icon('file-text') + 'Lohnzettel</h3>' + ((S.slips || []).length ? '<button class="link" data-act="mehr-sub" data-v="slips">' + S.slips.length + ' gespeichert ' + icon('chevron-right') + '</button>' : '') + '</div>' +
+    '<p class="muted">Foto oder PDF vom neuen Lohnzettel – die App liest Stunden, Brutto, Netto und Sätze aus, vergleicht mit deinen Schichten und meldet Änderungen.</p>' +
+    '<div class="pair-btns"><label class="btn small">' + icon('camera') + 'Foto<input type="file" accept="image/*" capture="environment" data-slip hidden></label><label class="btn small">' + icon('file-up') + 'Datei / PDF<input type="file" accept="image/*,application/pdf" multiple data-slip hidden></label></div>' +
+    (ready ? '' : '<p class="tiny">Zum Auslesen braucht die App deine Weiterleitung mit Claude-Schlüssel (Mehr → Bank, Schritt „ANTHROPIC_API_KEY“). Ohne sie kannst du die Werte unter „Stunden-Check“ von Hand eintragen.</p>'));
+}
+
+async function handleSlipFiles(files) {
+  if (!files.length) return;
+  if (!S.settings.bank.relay) { toast('Erst die Weiterleitung einrichten (Mehr → Bank)'); return; }
+  openSheet('Lohnzettel wird gelesen', '<div class="loading">' + icon('loader') + '<p>Claude liest den Lohnzettel … (ca. 10–30 Sek.)</p></div>');
+  try {
+    const payloads = [];
+    for (const f of Array.from(files).slice(0, 4)) payloads.push(await fileToPayload(f));
+    const r = await relay('/ai/slip', { files: payloads.map((p) => ({ type: p.type, data: p.data })) });
+    if (!r.slip || !r.slip.abrechnungsmonat) throw new Error('Kein Lohnzettel erkannt');
+    showSlipResult(analyzeSlip(r.slip), payloads.map((p) => p.preview).filter(Boolean), r.usd);
+  } catch (e) {
+    closeSheet();
+    toast('Fehler: ' + e.message);
+  }
+}
+
+function showSlipResult(an, previews, usd) {
+  const s = an.slip;
+  let h = '<div class="tx-top"><small>Abrechnung ' + monthName(s.abrechnungsmonat) + '</small><b class="pos">' + eur(n2(s.auszahlung)) + '</b><span>Auszahlung</span></div>';
+  for (const o of Object.values(an.months).sort((a, b) => (a.m < b.m ? -1 : 1))) {
+    h += row((o.main ? 'Arbeitsmonat ' : 'Korrektur ') + monthName(o.m), o.netto != null ? eur(o.netto) : '–', o.main ? nf2.format(o.hours) + ' Std.' + (o.sat ? ' · Sa ' + nf2.format(o.sat) + ' Std.' : '') + (o.days ? ' · ' + o.days + ' Zustell-Tage' : '') + ' · Brutto ' + eur(o.brutto) + (o.sonder ? ' · Sonderzahlung ' + eur(o.sonder) : '') : 'Nachberechnung');
+  }
+  for (const c of an.hoursCheck) {
+    if (Math.abs(c.diff) >= 0.05) h += '<p class="note ' + (c.diff > 0 ? 'warn' : 'ok') + '">' + icon(c.diff > 0 ? 'triangle-alert' : 'info') + '<span>' + monthName(c.m) + ': ' + (c.diff > 0 ? 'Laut deinen Einträgen ' + nf2.format(c.diff) + ' Std. mehr als abgerechnet ≈ ' + eur(c.eur) + ' brutto. Sprich das mit deinen Zeiten aus der App an.' : 'Abgerechnet sind ' + nf2.format(-c.diff) + ' Std. mehr als in der App eingetragen – fehlt eine Schicht?') + '</span></p>';
+    else h += '<p class="note ok">' + icon('check') + '<span>' + monthName(c.m) + ': Stunden stimmen mit deinen Einträgen überein.</span></p>';
+  }
+  if (an.changes.length) h += '<h3 class="mt">' + icon('sparkles') + 'Geändert – übernehmen?</h3>' + an.changes.map((c) => chk('c_' + c.key, true, esc(c.txt))).join('');
+  for (const w of an.warn) h += '<p class="note warn">' + icon('triangle-alert') + '<span>' + esc(w) + '</span></p>';
+  for (const t of an.info) h += '<p class="note">' + icon('info') + '<span>' + esc(t) + '</span></p>';
+  if (an.news.length) h += '<p class="note">' + icon('plus-circle') + '<span>Neu auf dem Zettel: ' + esc(an.news.join(', ')) + '</span></p>';
+  if (s.hinweise) h += '<p class="tiny">Hinweis vom Zettel: ' + esc(s.hinweise) + '</p>';
+  h += '<p class="tiny">Ausgelesen von Claude' + (usd ? ' (Kosten ca. ' + nf2.format(usd * 100) + ' Cent)' : '') + '. Prüf die Zahlen kurz mit dem Zettel – du kannst sie danach unter „Stunden-Check“ ändern.</p>';
+  h += '<div class="sh-actions"><button type="button" class="btn ghost" data-act="sheet-close">Verwerfen</button><button type="submit" class="btn primary">' + icon('check') + 'Speichern</button></div>';
+  openSheet('Lohnzettel ' + s.abrechnungsmonat.slice(5) + '/' + s.abrechnungsmonat.slice(0, 4), '<form id="f-slipres">' + h + '</form>', {
+    onSubmit: (fd) => {
+      const acc = an.changes.filter((c) => fd['c_' + c.key]).map((c) => c.key);
+      applySlip(an, acc, previews).then(() => { rerender(); toast('Lohnzettel gespeichert'); });
+      return true;
+    }
+  });
+}
+
+MEHR_VIEWS.slips = function () {
+  const list = (S.slips || []).slice().sort((a, b) => (a.abr < b.abr ? 1 : -1));
+  let h = head('Lohnzettel', 'hochgeladen und ausgelesen') + slipUploadCard();
+  if (!list.length) return h + card(empty('Noch keine Lohnzettel hochgeladen.', 'file-text'));
+  let l = '';
+  for (const x of list) l += '<button class="entry" data-act="slip-view" data-v="' + x.id + '"><span class="e-ic">' + icon('file-text') + '</span><span class="e-m"><b>Abrechnung ' + monthName(x.abr) + '</b><small>für ' + (x.months || []).map((m) => monthName(m, true)).join(', ') + (x.sonder ? ' · Sonderzahlung ' + eur(x.sonder) : '') + '</small></span><span class="e-r">' + eur(x.auszahlung) + '</span></button>';
+  h += card(l, 'list');
+  if (S.taxYTD) h += card(row('Lohnsteuer ' + S.taxYTD.year + ' bisher (Jahressumme)', eur(S.taxYTD.lst), 'laut Abrechnung ' + S.taxYTD.abr + ' – über die Steuererklärung meist zurückholbar'));
+  return h;
+};
+
+async function openSlipView(id) {
+  const x = (S.slips || []).find((s) => s.id === id);
+  if (!x) return;
+  const d = x.data || {};
+  let h = '<div class="tx-top"><small>Abrechnung ' + monthName(x.abr) + '</small><b class="pos">' + eur(x.auszahlung) + '</b><span>Auszahlung</span></div>';
+  h += (d.posten || []).map((p) => row(esc(p.name), eur(n2(p.betrag)), (p.monat ? monthName(p.monat, true) + ' · ' : '') + (p.anzahl != null ? nf2.format(p.anzahl) + ' × ' + (p.satz != null ? eur(p.satz) : '') : ''))).join('');
+  h += (d.abzuege || []).map((a) => row(esc(a.name), '−' + eur(Math.abs(n2(a.betrag) || 0)), a.basis ? 'auf ' + eur(n2(a.basis)) : '')).join('');
+  if ((x.notes || []).length) h += x.notes.map((t) => '<p class="note">' + icon('info') + '<span>' + esc(t) + '</span></p>').join('');
+  h += '<div id="slip-img"></div><div class="sh-actions"><button type="button" class="btn ghost danger" data-act="slipdoc-del" data-v="' + x.id + '">' + icon('trash-2') + 'Löschen</button></div>';
+  openSheet('Lohnzettel ' + x.abr.slice(5) + '/' + x.abr.slice(0, 4), h);
+  if (x.img) {
+    try { const imgs = await dbGet('img:' + x.id); if (imgs && $('#slip-img')) $('#slip-img').innerHTML = imgs.map((u) => '<img class="slip-img" src="' + u + '" alt="Lohnzettel">').join(''); } catch (e) { /* egal */ }
+  }
+}
+
+/* ---- tips.js ---- */
+/* =========================================================
+   Mehr Geld mit weniger Arbeit: Tipps aus deinen eigenen Daten
+   ========================================================= */
+
+function hourRates() {
+  const set = S.settings, d = set.dhl;
+  const perH = d.rate + d.region + d.zustell / 8.5; // Zustell-Entschädigung anteilig auf einen 8,5-Std.-Tag
+  return {
+    perH: r2(perH),
+    free: r2(perH),                                  // bis 603 € Monatsbrutto: brutto = netto
+    above: r2(marginalNet(900, perH)),               // im Übergangsbereich
+    taxed: r2(marginalNet(1800, perH)),              // mit Lohnsteuer-Abzug (meist über die Steuererklärung zurück)
+    dd: set.dd.rate
+  };
+}
+
+function streamMonthly() {
+  const from = addDays(today(), -56);
+  const st = S.streams.filter((x) => x.date >= from);
+  return r2(sum(st, (x) => x.umsatz * (x.pct != null ? x.pct : S.settings.dd.pct) / 100) / 2);
+}
+
+function earnTips() {
+  const set = S.settings, hr = hourRates(), t = today(), cur = monthOf(t);
+  const tips = [];
+  const add = (prio, ic, title, d) => tips.push({ prio, ic, t: title, d });
+
+  // 1) Fehlende Stunden laut Abrechnung
+  for (const m of [addMonths(cur, -1), addMonths(cur, -2)]) {
+    const ps = S.payslips[m]; const dm = dhlMonth(m);
+    if (ps && ps.hours > 0 && dm.hours - ps.hours >= 0.25) add(100, 'triangle-alert', 'Auf der Abrechnung ' + monthName(m) + ' fehlen ' + nf2.format(r2(dm.hours - ps.hours)) + ' Std.', 'Das sind ≈ ' + eur((dm.hours - ps.hours) * (set.dhl.rate + set.dhl.region)) + ' brutto. Zeig deinem Standortleiter deine Zeiten aus der App (Arbeit → ' + monthName(m) + ').');
+  }
+
+  // 2) Abzugsfreie Schwelle diesen Monat
+  const B = dhlMonth(cur).B, g = set.sv.g;
+  if (B < g) {
+    const h = (g - B) / hr.perH;
+    add(80, 'badge-percent', 'Die nächsten ' + nf1.format(h) + ' Std. DHL sind abzugsfrei', 'Bis ' + eur(g, 0) + ' DHL-Brutto im Monat gehen keine Beiträge ab: ' + eur(hr.free) + ' pro Stunde netto. Darüber bleiben nur noch ca. ' + eur(hr.above) + ' pro Stunde, weil im Übergangsbereich von jedem weiteren Euro rund 30 % Sozialabgaben abgehen.');
+  } else if (hr.dd > hr.above) {
+    add(85, 'scale', 'Diesen Monat bringt Dressdreams mehr pro Stunde als DHL', 'Du bist über ' + eur(g, 0) + ' DHL-Brutto. Jede weitere DHL-Stunde bringt ≈ ' + eur(hr.above) + ' netto, eine Dressdreams-Stunde ' + eur(hr.dd) + '. Wenn du die Wahl hast, ist Dressdreams diesen Monat die bessere Stunde.');
+  }
+
+  // 3) Effizienteste Mischung fürs Monatsziel
+  const sm = streamMonthly();
+  const R = Math.max(0, set.goal - sm);
+  if (R > 0) {
+    let hAll = 0; while (dhlNet(hAll * hr.perH).net < R && hAll < 300) hAll += 0.25;
+    const hD = Math.min(R, g) / hr.perH, hDD = Math.max(0, R - g) / hr.dd;
+    const saved = hAll - hD - hDD;
+    if (saved >= 2 && hAll < 300) add(70, 'zap', 'Für ' + eur(set.goal, 0) + ' netto: ' + nf0.format(saved) + ' Std. weniger arbeiten', (sm ? 'Mit Livestreams (≈ ' + eur(sm, 0) + '/Monat) fehlen ' + eur(R, 0) + '. ' : '') + 'Nur DHL: ca. ' + nf0.format(hAll) + ' Std. (' + nf1.format(hAll / 8.5) + ' Schichten). DHL bis ' + eur(g, 0) + ' brutto (ca. ' + nf0.format(hD) + ' Std.) und den Rest bei Dressdreams (' + nf0.format(hDD) + ' Std.): ' + nf0.format(hD + hDD) + ' Std. – gleiches Netto, ' + nf0.format(saved) + ' Std. weniger. Geht natürlich nur, wenn Dressdreams so viele Stunden hat.');
+  }
+
+  // 4) Livestreams pro Stunde
+  const sh = S.streams.filter((x) => x.hours > 0);
+  if (sh.length) {
+    const ph = sum(sh, (x) => x.umsatz * (x.pct != null ? x.pct : set.dd.pct) / 100) / sum(sh, (x) => x.hours);
+    if (ph > Math.max(hr.free, hr.dd)) add(60, 'radio', 'Livestreams sind deine beste Stunde: ≈ ' + eur(ph) + '/Std.', 'Zum Vergleich: DHL ' + eur(hr.free) + ' (bis 603 €) bzw. ' + eur(hr.above) + ', Dressdreams ' + eur(hr.dd) + '. Jeder zusätzliche Stream lohnt sich mehr als eine Schicht.');
+  }
+
+  // 5) Pausen-Fallen (§ 4 ArbZG)
+  const from = addDays(t, -120);
+  const trap = S.shifts.filter((x) => x.job === 'dhl' && !x.plan && x.date >= from).map((x) => ({ x, c: shiftCalc(x) })).filter(({ c }) => c.pauseAuto && ((c.pres > 360 && c.pres <= 390) || (c.pres > 570 && c.pres <= 585)));
+  if (trap.length) {
+    const lost = sum(trap, ({ c }) => (c.pres <= 390 ? c.pres - 360 : c.pres - 570) + (c.pres <= 390 ? Math.max(0, 360 - c.work) : 0));
+    add(75, 'timer-off', trap.length + '× unbezahlte Minuten durch die Pflichtpause', 'Bei ' + trap.length + ' Schicht' + (trap.length > 1 ? 'en' : '') + ' warst du zwischen 6:00 und 6:30 bzw. 9:30 und 9:45 Std. da. In dieser Zeit verdienst du nichts dazu, weil die Pause (30 bzw. 45 Min.) mitwächst – zusammen ca. ' + nf0.format(lost) + ' Min. Entweder unter 6 Std. bleiben oder richtig verlängern.');
+  } else add(30, 'timer', 'Pausen-Falle vermeiden', 'Wer 6:00 bis 6:30 Std. da ist, bekommt trotzdem nur 6 Std. bezahlt (30 Min. Pflichtpause ab mehr als 6 Std. Arbeit). Dasselbe zwischen 9:30 und 9:45 Std. (dann 45 Min. Pause). Entweder knapp unter 6 Std. gehen oder den Tag richtig nutzen.');
+
+  // 6) Lohnsteuer zurück
+  if (S.taxYTD && S.taxYTD.lst > 0) add(90, 'receipt-euro', eur(S.taxYTD.lst) + ' Lohnsteuer ' + S.taxYTD.year + ' zurückholen', 'So viel wurde laut deinem Lohnzettel (' + S.taxYTD.abr + ') dieses Jahr schon einbehalten. Bleibt dein zu versteuerndes Jahreseinkommen unter dem Grundfreibetrag (12.348 €), bekommst du es mit der Steuererklärung über ELSTER sehr wahrscheinlich ganz zurück – geht 4 Jahre rückwirkend.');
+  else add(25, 'receipt-euro', 'Einbehaltene Lohnsteuer zurückholen', 'Lade deine Lohnzettel hoch: Die App liest die Jahressumme Lohnsteuer aus. Liegt dein Jahreseinkommen unter dem Grundfreibetrag (12.348 €), gibt es sie mit der Steuererklärung zurück.');
+
+  // 7) Abos in Arbeitsstunden
+  const subs = detectSubs().filter((s) => s.active);
+  if (subs.length) {
+    const mo = sum(subs, (s) => s.monthly);
+    add(50, 'repeat', 'Abos kosten dich ' + nf1.format(mo / hr.above) + ' DHL-Stunden im Monat', eur(mo) + ' pro Monat (' + eur(mo * 12, 0) + ' im Jahr). Größte: ' + subs.slice(0, 3).map((s) => s.name + ' ' + eur(s.monthly)).join(', ') + '. Was du nicht jede Woche nutzt, kündigen.');
+  }
+
+  // 8) Ausreißer bei den Ausgaben
+  const now = summarize(monthStart(cur), t);
+  const el = (daysBetween(monthStart(cur), t) + 1) / daysInMonth(cur);
+  for (const k of Object.keys(now.byCat)) {
+    const prev = [1, 2, 3].map((i) => { const m = addMonths(cur, -i); return summarize(monthStart(m), monthEnd(m)).byCat[k] || 0; });
+    const avg = sum(prev) / 3;
+    const proj = now.byCat[k] / Math.max(el, 0.2);
+    if (avg > 20 && proj > avg * 1.4 && proj - avg > 40) add(55, (CAT[k] || CAT.Sonstiges).ic, k + ': ' + eur(now.byCat[k], 0) + ' bis heute', 'Sonst ca. ' + eur(avg, 0) + ' im ganzen Monat – bei diesem Tempo landest du bei ' + eur(proj, 0) + '. Der Unterschied entspricht ' + nf1.format((proj - avg) / hr.above) + ' DHL-Stunden.');
+  }
+
+  // 9) Noch nicht erstattete Ausgaben
+  if (S.settings.father.length && S.matches.some((m) => (m.debits || []).length)) {
+    const list = bankTxList();
+    const byId = Object.fromEntries(list.map((x) => [x.id, x]));
+    const cnt = {};
+    for (const m of S.matches) for (const d of m.debits || []) if (byId[d]) cnt[byId[d].cat] = (cnt[byId[d].cat] || 0) + 1;
+    const cats = Object.keys(cnt).filter((k) => cnt[k] >= 2);
+    const open = list.filter((x) => x.kind === 'ausgabe' && cats.includes(x.cat) && x.date >= addDays(t, -30));
+    if (open.length) add(65, 'hand-coins', eur(sum(open, (x) => -x.amt)) + ' noch nicht erstattet', 'Ausgaben der letzten 30 Tage in Kategorien, die dein Vater sonst übernimmt (' + cats.join(', ') + '): ' + open.length + ' Posten. Belege schicken, dann verrechnet die App die Überweisung automatisch.');
+  }
+
+  // 10) Samstag
+  add(20, 'calendar-days', 'Samstag ab 13 Uhr: +' + eur(set.dhl.rate * set.dhl.satPct / 100) + ' pro Stunde', 'Der Samstagszuschlag gilt nur zwischen 13 und 20 Uhr. Wenn du samstags arbeitest, sind die Nachmittagsstunden etwa 9 % mehr wert.');
+
+  return tips.sort((a, b) => b.prio - a.prio);
+}
+
+function tipsCard(limit) {
+  const tips = earnTips();
+  const shown = limit ? tips.slice(0, limit) : tips;
+  const hr = hourRates();
+  let h = '<div class="card-h"><h3>' + icon('lightbulb') + 'Mehr Geld, weniger Arbeit</h3>' + (limit ? '<button class="link" data-act="tab" data-v="ziel">alle ' + icon('chevron-right') + '</button>' : '') + '</div>';
+  if (!limit) h += '<div class="stats3">' + stat('DHL bis 603 €', eur(hr.free) + '/h', 'ok') + stat('DHL darüber', eur(hr.above) + '/h') + stat('Dressdreams', eur(hr.dd) + '/h') + '</div><p class="tiny">Netto pro Stunde. DHL inkl. Regionalzulage und Zustell-Entschädigung.</p>';
+  h += shown.map((x) => '<div class="tip">' + icon(x.ic) + '<div><b>' + esc(x.t) + '</b><p>' + esc(x.d) + '</p></div></div>').join('');
+  return card(h);
+}
 
 /* ---- main.js ---- */
 /* =========================================================
@@ -1916,6 +2290,12 @@ const ACTIONS = {
   'cash-edit': (v) => { const c = S.cash.find((x) => x.id === v); if (c) openCash(Object.assign({}, c)); },
   'cash-del': (v) => { if (!confirm('Bargeld-Ausgabe löschen?')) return; const c = S.cash.find((x) => x.id === v); if (c && c.matched) unmatch(c.matched); S.cash = S.cash.filter((x) => x.id !== v); invalidate(); save(); closeSheet(); rerender(); },
   'tx': (v) => openTx(v),
+  'slip-view': (v) => openSlipView(v),
+  'slipdoc-del': (v) => {
+    if (!confirm('Lohnzettel löschen? Die übernommenen Werte im Stunden-Check bleiben.')) return;
+    S.slips = (S.slips || []).filter((x) => x.id !== v); dbSet('img:' + v, null).catch(() => {}); save(); closeSheet(); rerender();
+  },
+  'slip-alert': () => { const a = S.slipAlert; S.slipAlert = null; save(); UI.tab = 'mehr'; UI.sub.mehr = 'slips'; render(); if (a) toast('Änderungen siehe Lohnzettel'); },
   'kind-set': (v, el) => { const t = S.tx[v]; if (!t) return; S.manual[v] = Object.assign({}, S.manual[v], { kind: el.dataset.k }); invalidate(); if (el.dataset.k === 'vater') autoMatch(); save(); rerender(); toast(KINDS[el.dataset.k]); },
   'match-pick': (v) => openMatchPick(v),
   'match-none': (v) => { S.matches.push({ credit: v, debits: [], cash: [], none: true }); invalidate(); save(); rerender(); },
@@ -1939,7 +2319,7 @@ const ACTIONS = {
   'relay-copy': () => copyText(RELAY_CODE),
   'relay-test': async () => {
     saveRelayForm();
-    try { const r = await relay('/ping', {}); toast(r.ok ? 'Weiterleitung OK' + (r.eb ? ' · Enable Banking OK' : ' · Enable Banking: ' + (r.ebErr || 'Schlüssel fehlt')) : 'Antwort unklar'); } catch (e) { toast('Fehler: ' + e.message); }
+    try { const r = await relay('/ping', {}); toast(r.ok ? 'Weiterleitung v' + r.v + ' OK' + (r.v < RELAY_VERSION ? ' (neuer Code verfügbar)' : '') + ' · Bank: ' + (r.eb ? 'OK' : (r.ebErr || 'fehlt')) + ' · Lohnzettel: ' + (r.ai ? 'OK' : 'Schlüssel fehlt') : 'Antwort unklar'); } catch (e) { toast('Fehler: ' + e.message); }
   },
   'bank-connect': async () => {
     saveRelayForm();
@@ -2041,6 +2421,7 @@ function bindEvents() {
     }
   });
   document.addEventListener('change', (e) => {
+    if (e.target.hasAttribute && e.target.hasAttribute('data-slip')) { const fs = Array.from(e.target.files || []); e.target.value = ''; handleSlipFiles(fs); return; }
     if (e.target.id === 'imp' && e.target.files[0]) {
       const r = new FileReader();
       r.onload = () => {

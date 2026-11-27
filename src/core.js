@@ -2,9 +2,9 @@
    Kern: Zustand, Speicher (IndexedDB), Hilfsfunktionen
    Alle persönlichen Daten bleiben lokal auf dem Gerät.
    ========================================================= */
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const RELAY_CODE = '__RELAY_CODE__';
-const RELAY_VERSION = 1;
+const RELAY_VERSION = 2;
 
 /* Standardwerte (aus den Entgeltabrechnungen und dem Tarifvertrag Deutsche Post, Stand 2026) */
 const DEFAULTS = {

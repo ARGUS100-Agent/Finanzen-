@@ -252,3 +252,15 @@ details.card > summary::-webkit-details-marker { display: none; }
 #toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
 @media (min-width: 600px) { .page-head h1 { font-size: 52px; } }
+
+/* ---------- Tipps / Lohnzettel ---------- */
+.tip { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.card-h + .tip, .tiny + .tip { border-top: 0; }
+.tip > .ic { color: var(--gold); margin-top: 2px; }
+.tip b { display: block; font-size: 15px; margin-bottom: 3px; }
+.tip p { margin: 0; color: var(--ink-2); font-size: 13.5px; line-height: 1.45; }
+.loading { text-align: center; padding: 30px 10px; color: var(--ink-2); }
+.loading .ic { width: 32px; height: 32px; color: var(--accent); animation: spin 1.2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.slip-img { width: 100%; border-radius: 12px; margin-top: 10px; }
+h3.mt { margin: 16px 0 8px; }
