@@ -2,7 +2,7 @@
    Kern: Zustand, Speicher (IndexedDB), Hilfsfunktionen
    Alle persönlichen Daten bleiben lokal auf dem Gerät.
    ========================================================= */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const RELAY_CODE = '__RELAY_CODE__';
 const RELAY_VERSION = 2;
 
@@ -22,7 +22,9 @@ const DEFAULTS = {
   },
   sv: {                // Arbeitnehmer-Anteile in % (2026)
     g: 603, o: 2000,   // Übergangsbereich (Midijob) 603,01–2.000 €
-    kv: 7.3, kvZ: 1.345, rv: 9.3, av: 1.3, pv: 1.8, pvKl: false, tax: true
+    kv: 7.3, kvZ: 1.345, rv: 9.3, av: 1.3, pv: 1.8, pvKl: false, tax: true,
+    ws: true,          // Werkstudent: nur Rentenversicherung (keine KV/PV/AV)
+    wsFrom: '2026-04'  // ab diesem Arbeitsmonat als Werkstudent rechnen (DHL hat ab 01.04.2026 umgeschlüsselt)
   },
   dd: { rate: 15, pct: 2 },
   savePct: 20,

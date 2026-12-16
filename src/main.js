@@ -133,7 +133,7 @@ function onSubmitSettings(fd) {
   s.dhl.satPct = n('satPct', s.dhl.satPct); s.dhl.zustell = n('zustell', s.dhl.zustell);
   s.dhl.std = { start: fd.stdStart || s.dhl.std.start, end: fd.stdEnd || s.dhl.std.end };
   s.dhl.autoPause = !!fd.autoPause; s.dhl.payDelay = parseInt(fd.payDelay, 10) || 0;
-  s.sv.kvZ = n('kvZ', s.sv.kvZ); s.sv.pvKl = !!fd.pvKl; s.sv.tax = !!fd.tax;
+  s.sv.ws = fd.svMode !== 'midi'; if (/^\d{4}-\d{2}$/.test(fd.wsFrom || '')) s.sv.wsFrom = fd.wsFrom; s.sv.kvZ = n('kvZ', s.sv.kvZ); s.sv.pvKl = !!fd.pvKl; s.sv.tax = !!fd.tax;
   s.dd.rate = n('ddRate', s.dd.rate); s.dd.pct = n('ddPct', s.dd.pct);
   s.father = String(fd.father || '').split(',').map((x) => x.trim()).filter(Boolean);
   s.self = String(fd.self || '').split(',').map((x) => x.trim()).filter(Boolean);

@@ -306,6 +306,7 @@ MEHR_VIEWS.einst = function () {
       '<div class="grid2">' + field('Typische Schicht ab', inp('stdStart', s.dhl.std.start, 'time')) + field('bis', inp('stdEnd', s.dhl.std.end, 'time')) + '</div>' +
       chk('autoPause', s.dhl.autoPause, 'Pause automatisch nach Arbeitszeitgesetz') +
       field('Gehalt kommt', sel('payDelay', [['1', 'einen Monat später'], ['0', 'im selben Monat']], String(s.dhl.payDelay))) +
+      '<div class="grid2">' + field('Abrechnung DHL', sel('svMode', [['ws', 'Werkstudent (nur Rentenvers.)'], ['midi', 'Normal versichert (Midijob)']], s.sv.ws ? 'ws' : 'midi')) + field('Werkstudent ab Monat', inp('wsFrom', s.sv.wsFrom || '', 'month'), 'Monate davor als Midijob') + '</div>' +
       '<div class="grid2">' + field('KV-Zusatzbeitrag (dein Anteil %)', moneyInp('kvZ', s.sv.kvZ), 'Zusatzbeitrag deiner Kasse ÷ 2') + '<div class="fld-chk">' + chk('pvKl', s.sv.pvKl, 'Kinderlosenzuschlag Pflege (ab 23)') + '</div></div>' +
       chk('tax', s.sv.tax, 'Lohnsteuer schätzen (Steuerklasse 1)')) +
     card('<h3>Dressdreams</h3><div class="grid2">' + field('Stundenlohn (€)', moneyInp('ddRate', s.dd.rate)) + field('Provision Livestream (%)', moneyInp('ddPct', s.dd.pct)) + '</div>') +
@@ -318,5 +319,5 @@ MEHR_VIEWS.backup = function () {
 };
 
 MEHR_VIEWS.info = function () {
-  return head('Über die App', 'Finanzen ' + APP_VERSION) + card('<p>Deine Daten (Schichten, Umsätze, Namen) bleiben auf diesem iPhone. Der Code der App ist öffentlich auf GitHub, enthält aber keine persönlichen Daten.</p><p class="tiny">DHL-Werte: Entgelttarifvertrag Deutsche Post AG (EGr 3, Stufe 0 ab 01.04.2026: 17,20 €/Std.), Regionalzulage, Samstagszuschlag 10 % (13–20 Uhr), Entschädigung Zustelldienst 1,02 €/Tag. Abzüge: Übergangsbereich 603,01–2.000 € (2026), Einkommensteuertarif 2026 (§ 32a EStG, Grundfreibetrag 12.348 €). Pausen: § 4 ArbZG. Netto ist eine Schätzung und wird mit dem echten Gehalt korrigiert. Icons: Lucide (ISC).</p>');
+  return head('Über die App', 'Finanzen ' + APP_VERSION) + card('<p>Deine Daten (Schichten, Umsätze, Namen) bleiben auf diesem iPhone. Der Code der App ist öffentlich auf GitHub, enthält aber keine persönlichen Daten.</p><p class="tiny">DHL-Werte: Entgelttarifvertrag Deutsche Post AG (EGr 3, Stufe 0 ab 01.04.2026: 17,20 €/Std.), Regionalzulage, Samstagszuschlag 10 % (13–20 Uhr), Entschädigung Zustelldienst 1,02 €/Tag. Abzüge: Werkstudent nur Rentenversicherung 9,3 % bzw. normal versichert (Midijob), jeweils Übergangsbereich 603,01–2.000 € (2026), Einkommensteuertarif 2026 (§ 32a EStG, Grundfreibetrag 12.348 €). Pausen: § 4 ArbZG. Netto ist eine Schätzung und wird mit dem echten Gehalt korrigiert. Icons: Lucide (ISC).</p>');
 };

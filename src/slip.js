@@ -89,9 +89,17 @@ function analyzeSlip(slip) {
   if (rates.kvZ != null && rates.kvZ > 0 && rates.kvZ < 3 && Math.abs(rates.kvZ - set.sv.kvZ) >= 0.02) add('kvZ', 'KV-Zusatzbeitrag (dein Anteil)', set.sv.kvZ, rates.kvZ, (v) => nf2.format(v) + ' %', () => { set.sv.kvZ = rates.kvZ; });
   if (rates.pvKl != null && rates.pvKl !== set.sv.pvKl) add('pvKl', 'Pflege-Kinderlosenzuschlag', set.sv.pvKl ? 1 : 0, rates.pvKl ? 1 : 0, (v) => (v ? 'ja' : 'nein'), () => { set.sv.pvKl = rates.pvKl; });
 
+  // SV-Schlüssel (KV-RV-AV-PV): 0100 = Werkstudent (nur RV), 1111 = normal versichert
+  const svk = String(slip.sv_schluessel || '').replace(/\D/g, '');
+  const slipM = (mains[0] && mains[0].m) || slip.abrechnungsmonat;
+  if (svk.length === 4 && slipM) {
+    const isWs = svk[0] === '0' && svk[1] !== '0' && svk[2] === '0' && svk[3] === '0';
+    if (isWs && svMode(slipM, set) !== 'ws') add('svMode', 'Abrechnung als Werkstudent (SV-Schlüssel ' + svk + ')', 0, 1, (v) => (v ? 'ja' : 'nein'), () => { set.sv.ws = true; if (!set.sv.wsFrom || set.sv.wsFrom > slipM) set.sv.wsFrom = slipM; });
+  }
   // Stammdaten gegenüber dem letzten Lohnzettel
   const prev = (S.slips || []).filter((x) => x.abr < slip.abrechnungsmonat).sort((a, b) => (a.abr < b.abr ? 1 : -1))[0];
   const info = [];
+  if (svk.length === 4 && svk[0] === '1' && slipM && svMode(slipM, set) === 'ws') info.push('Laut diesem Lohnzettel bist du noch normal versichert (SV-Schlüssel ' + svk + '), die App rechnet ' + monthName(slipM) + ' aber als Werkstudent. Kommt die Umschlüsselung, erstattet DHL die zu viel gezahlten Beiträge mit einer späteren Abrechnung.');
   if (prev && prev.data) {
     const pd = prev.data;
     for (const [k, l] of [['steuerklasse', 'Steuerklasse'], ['sv_schluessel', 'SV-Schlüssel'], ['entgeltgruppe', 'Entgeltgruppe'], ['stufe', 'Stufe'], ['waz', 'Wochenarbeitszeit (WAZ)']]) {
