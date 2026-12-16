@@ -16,7 +16,8 @@ function eq(name, a, b, tol) {
   if (pass) ok++; else { fail++; console.log('FEHLER', name, '→', a, 'erwartet', b); }
 }
 
-// Midijob-Netto gegen Abrechnungen
+// Midijob-Netto gegen Abrechnungen (normal versichert)
+g("S.settings.sv.ws = false");
 eq('Netto 1.200', g('dhlNet(1200).net'), 1020.13);
 eq('KV 1.200', g('dhlNet(1200).kv'), 73.89);
 eq('RV 1.200', g('dhlNet(1200).rv'), 79.49);
@@ -30,6 +31,20 @@ eq('ESt 2026 Grundfreibetrag', g('est2026(12348)'), 0);
 eq('ESt 2026 20.000', g('est2026(20000)'), 1570);
 
 
+
+// Werkstudent: nur Rentenversicherung (Übergangsbereich), keine KV/PV/AV
+g("S.settings.sv.ws = true; S.settings.sv.wsFrom = '2026-04'");
+eq('WS Modus April', g("svMode('2026-04')"), 'ws');
+eq('WS Modus März = Midijob', g("svMode('2026-03')"), 'midi');
+eq('WS KV 0', g("dhlNet(1200, null, '2026-11').kv"), 0);
+eq('WS AV/PV 0', g("dhlNet(1200, null, '2026-11').av + dhlNet(1200, null, '2026-11').pv"), 0);
+eq('WS RV 1.200 (Übergangsbereich)', g("dhlNet(1200, null, '2026-11').rv"), 79.49);
+eq('WS Netto 1.200', g("dhlNet(1200, null, '2026-11').net"), 1120.51);
+eq('WS RV 2.500 voll', g("dhlNet(2500, null, '2026-11').rv"), 232.5);
+eq('Midijob März unverändert', g("dhlNet(1200, null, '2026-03').net"), 1020.13);
+eq('WS mehr Netto als Midijob', g("dhlNet(1800, null, '2026-11').net > dhlNet(1800, null, '2026-03').net"), true);
+eq('WS Grenz-Netto', g("marginalNet(900, 100, null, '2026-11')") > 85, true);
+g("S.settings.sv.ws = false");
 
 // Pause nach ArbZG
 eq('Pause 6:00', g('autoPause(360)'), 0);
@@ -109,6 +124,15 @@ eq('Korrektur März gemerkt', g("S.payslips['2027-03'].korr"), -12.5);
 eq('Lohnsteuer-Jahressumme', g('S.taxYTD.lst'), 12.34);
 eq('Tipps vorhanden', g('earnTips().length') > 3, true);
 eq('Tipp Lohnsteuer oben', g("earnTips().some(t=>t.t.includes('Lohnsteuer'))"), true);
+
+// Lohnzettel mit Werkstudenten-Schlüssel schlägt Umstellung vor
+g("S.settings.sv.ws = false");
+vm.runInContext("var AN2 = analyzeSlip(Object.assign({}, SLIP, {sv_schluessel: '0100'}));", ctx);
+eq('Lohnzettel: WS erkannt', g("AN2.changes.some(c=>c.key==='svMode')"), true);
+g("AN2.changes.find(c=>c.key==='svMode').apply()");
+eq('WS übernommen', g("svMode('2027-04')"), 'ws');
+vm.runInContext("var AN3 = analyzeSlip(Object.assign({}, SLIP, {sv_schluessel: '1111'}));", ctx);
+eq('Lohnzettel: Hinweis noch normal versichert', g("AN3.info.some(t=>t.includes('noch normal versichert'))"), true);
 
 function r(x) { return Math.round(x * 100) / 100; }
 console.log(fail ? `${ok} OK, ${fail} FEHLER` : `Alle ${ok} Prüfungen OK`);

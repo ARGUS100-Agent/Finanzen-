@@ -62,5 +62,5 @@ const MONEY_TIPS = [
   { id: 'sa', t: 'Samstag ab 13 Uhr lohnt sich etwas mehr',
     d: 'Zwischen 13 und 20 Uhr gibt es am Samstag 1,72 € pro Stunde extra. Wenn du Samstag arbeitest, sind die Nachmittagsstunden 9 % mehr wert.' },
   { id: 'midi', t: 'Abzüge ab 603 € im Monat',
-    d: 'Bis 603 € DHL-Brutto im Monat bleibt fast alles netto. Darüber steigen die Abzüge langsam an (Übergangsbereich bis 2.000 €): Beispiel: bei 1.200 € brutto bleiben ca. 1.020 € netto, bei 603 € fast alles. Die App zeigt dir bei jeder Schicht das Netto, das sie wirklich bringt.' }
+    d: 'Bis 603 € DHL-Brutto im Monat bleibt fast alles netto. Darüber steigen die Abzüge langsam an (Übergangsbereich bis 2.000 €). Als Werkstudent geht nur Rentenversicherung ab (9,3 %, im Übergangsbereich weniger), keine Kranken-, Pflege- oder Arbeitslosenversicherung – dafür musst du dich selbst krankenversichern. Die App zeigt dir bei jeder Schicht das Netto, das sie wirklich bringt.' }
 ];

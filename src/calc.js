@@ -62,29 +62,41 @@ function est2026(x) {
   return Math.floor(0.45 * x - 19470.38);
 }
 
-/* Netto aus Monatsbrutto DHL (Steuerklasse 1, ohne Kirche). Lohnsteuer als Näherung. */
-function dhlNet(B, set) {
+/* Abrechnungsart eines Arbeitsmonats: 'ws' = Werkstudent (nur Rentenversicherung), 'midi' = normal versichert (Übergangsbereich) */
+function svMode(m, set) {
   set = set || S.settings;
   const sv = set.sv;
-  const base = svBase(B, sv);
-  const kv = r2(base * (sv.kv + sv.kvZ) / 100);
+  m = m || monthOf(today());
+  return sv.ws && (!sv.wsFrom || m >= sv.wsFrom) ? 'ws' : 'midi';
+}
+
+/* Netto aus Monatsbrutto DHL (Steuerklasse 1, ohne Kirche). Lohnsteuer als Näherung.
+   m = Arbeitsmonat 'YYYY-MM' (für die Abrechnungsart), ohne m: laufender Monat */
+function dhlNet(B, set, m) {
+  set = set || S.settings;
+  const sv = set.sv;
+  const mode = svMode(m, set);
+  const ws = mode === 'ws';
+  const base = svBase(B, sv); // Übergangsbereich gilt auch für den RV-Beitrag von Werkstudenten
+  const kv = ws ? 0 : r2(base * (sv.kv + sv.kvZ) / 100);
   const rv = r2(base * sv.rv / 100);
-  const av = r2(base * sv.av / 100);
-  const pv = r2(base * (sv.pv + (sv.pvKl ? 0.6 : 0)) / 100);
+  const av = ws ? 0 : r2(base * sv.av / 100);
+  const pv = ws ? 0 : r2(base * (sv.pv + (sv.pvKl ? 0.6 : 0)) / 100);
   let lst = 0;
   if (sv.tax && B > 0) {
     const jb = B * 12;
     const kvpv = (kv + pv) * 12;
-    const vsp = rv * 12 + Math.max(kvpv, Math.min(1900, 0.12 * jb)) + av * 12;
+    // Werkstudent: Vorsorgepauschale nur aus der Rentenversicherung (keine KV/PV/AV über DHL)
+    const vsp = ws ? rv * 12 : rv * 12 + Math.max(kvpv, Math.min(1900, 0.12 * jb)) + av * 12;
     const zve = jb - 1230 - 36 - vsp;
     lst = Math.floor(est2026(zve) / 12 * 100) / 100;
   }
   const ded = r2(kv + rv + av + pv + lst);
-  return { B: r2(B), base: r2(base), kv, rv, av, pv, lst, ded, net: r2(B - ded) };
+  return { B: r2(B), base: r2(base), mode, kv, rv, av, pv, lst, ded, net: r2(B - ded) };
 }
 
 /* Was eine weitere Schicht netto bringt (Grenz-Netto), z. B. für „Wie viele Schichten fehlen noch?“ */
-function marginalNet(Bnow, add, set) { return r2(dhlNet(Bnow + add, set).net - dhlNet(Bnow, set).net); }
+function marginalNet(Bnow, add, set, m) { return r2(dhlNet(Bnow + add, set, m).net - dhlNet(Bnow, set, m).net); }
 
 function stdShiftBrutto(set) {
   set = set || S.settings;
@@ -99,7 +111,7 @@ function dhlMonth(m) {
   const B = r2(sum(calcs, (x) => x.c.brutto));
   const hours = sum(calcs, (x) => x.c.h);
   const satH = sum(calcs, (x) => x.c.satH);
-  const est = dhlNet(B, set);
+  const est = dhlNet(B, set, m);
   const act = dhlActual(m); // {net, sonder, src}
   const net = act ? r2(act.net - (act.sonder || 0)) : est.net;
   const factor = B > 0 ? net / B : 0;
@@ -207,7 +219,7 @@ function goalStatus(m) {
   for (const p of planned) {
     const c = shiftCalc(p, set);
     if (p.job === 'dd') plannedNet += c.brutto;
-    else { plannedNet += marginalNet(Bplan, c.brutto, set); Bplan += c.brutto; }
+    else { plannedNet += marginalNet(Bplan, c.brutto, set, m); Bplan += c.brutto; }
   }
   // Muster für Tage ohne Plan
   let patternNet = 0, patternShifts = 0;
@@ -220,7 +232,7 @@ function goalStatus(m) {
     for (let d = t; d <= end; d = addDays(d, 1)) {
       const wd = weekday(d);
       if (!planDays.has('dhl' + d) && !doneDays.has('dhl' + d) && pat.dhl[wd] > 0) {
-        const add = pat.dhl[wd] * marginalNet(Bplan, stdB, set);
+        const add = pat.dhl[wd] * marginalNet(Bplan, stdB, set, m);
         patternNet += add; patternShifts += pat.dhl[wd]; Bplan += pat.dhl[wd] * stdB;
       }
       if (!planDays.has('dd' + d) && !doneDays.has('dd' + d) && pat.dd[wd] > 0) patternNet += pat.dd[wd] * stdDD;
@@ -228,7 +240,7 @@ function goalStatus(m) {
   }
   const forecast = r2(earned + plannedNet + patternNet);
   const missing = r2(Math.max(0, goal - earned - plannedNet));
-  const perShift = marginalNet(dm.B + sum(planned.filter((p) => p.job === 'dhl'), (p) => shiftCalc(p, set).brutto), stdShiftBrutto(set), set);
+  const perShift = marginalNet(dm.B + sum(planned.filter((p) => p.job === 'dhl'), (p) => shiftCalc(p, set).brutto), stdShiftBrutto(set), set, m);
   const shiftsNeeded = missing > 0 && perShift > 0 ? Math.ceil(missing / perShift) : 0;
   const ddHoursNeeded = missing > 0 ? Math.ceil(missing / set.dd.rate * 2) / 2 : 0;
   const daysLeft = isCur ? daysBetween(t, end) + 1 : 0;

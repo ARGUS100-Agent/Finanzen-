@@ -126,7 +126,9 @@ VIEWS.arbeit = function () {
         (ni ? row('Nachtzuschlag', eur(ni)) : '') +
         (zu ? row('Entschädigung Zustelldienst', eur(zu), dm.days + ' Tage × ' + eur(S.settings.dhl.zustell)) : '') +
         row('<b>Brutto</b>', '<b>' + eur(dm.B) + '</b>') +
-        row('Sozialversicherung', '−' + eur(r2(est.kv + est.rv + est.av + est.pv)), dm.B <= S.settings.sv.g ? 'bis 603 € fallen fast keine Beiträge an' : 'Übergangsbereich: Beiträge auf ' + eur(est.base) + ' statt auf das volle Brutto') +
+        (est.mode === 'ws'
+          ? row('Rentenversicherung (Werkstudent)', '−' + eur(est.rv), dm.B <= S.settings.sv.g ? 'bis 603 € fallen fast keine Beiträge an' : 'nur RV, keine Kranken-, Pflege- und Arbeitslosenversicherung' + (dm.B < S.settings.sv.o ? '; Beitrag auf ' + eur(est.base) + ' statt auf das volle Brutto' : ''))
+          : row('Sozialversicherung', '−' + eur(r2(est.kv + est.rv + est.av + est.pv)), dm.B <= S.settings.sv.g ? 'bis 603 € fallen fast keine Beiträge an' : 'normal versichert (Midijob), Übergangsbereich: Beiträge auf ' + eur(est.base) + ' statt auf das volle Brutto')) +
         (est.lst ? row('Lohnsteuer (Näherung)', '−' + eur(est.lst)) : row('Lohnsteuer', '0,00 €', 'unter der Grenze für Steuerklasse 1')) +
         row('<b>Netto geschätzt</b>', '<b>' + eur(est.net) + '</b>') +
         (dm.act ? row('Netto laut ' + dm.act.src, eur(dm.act.net) + (dm.act.sonder ? '<small> inkl. ' + eur(dm.act.sonder) + ' Sonderzahlung</small>' : ''), 'Abweichung zur Schätzung ' + eurS(r2(dm.act.net - (dm.act.sonder || 0) - est.net))) : '') +
@@ -226,7 +228,7 @@ function shiftPreview() {
   if (x.job === 'dhl') {
     const others = S.shifts.filter((s) => s.job === 'dhl' && !s.plan && s.id !== x.id && monthOf(s.date) === monthOf(x.date));
     const Bo = sum(others, (s) => shiftCalc(s).brutto);
-    net = marginalNet(Bo, c.brutto);
+    net = marginalNet(Bo, c.brutto, null, monthOf(x.date));
     sub = 'Netto, das diese Schicht im ' + monthName(monthOf(x.date), true) + ' zusätzlich bringt' + (Bo + c.brutto > S.settings.sv.g ? ' (über 603 € gehen Beiträge ab)' : '');
   } else { net = c.brutto; sub = eur(S.settings.dd.rate) + ' je Stunde, brutto = netto'; }
   const parts = x.job === 'dhl' ? [['Lohn + Regionalzulage', c.base], ['Samstag 13–20 Uhr', c.sat], ['Nacht', c.night], ['Zustelldienst', c.zust]].filter((p) => p[1]) : [];

@@ -35,7 +35,7 @@ function earnTips() {
   const B = dhlMonth(cur).B, g = set.sv.g;
   if (B < g) {
     const h = (g - B) / hr.perH;
-    add(80, 'badge-percent', 'Die nächsten ' + nf1.format(h) + ' Std. DHL sind abzugsfrei', 'Bis ' + eur(g, 0) + ' DHL-Brutto im Monat gehen keine Beiträge ab: ' + eur(hr.free) + ' pro Stunde netto. Darüber bleiben nur noch ca. ' + eur(hr.above) + ' pro Stunde, weil im Übergangsbereich von jedem weiteren Euro rund 30 % Sozialabgaben abgehen.');
+    add(80, 'badge-percent', 'Die nächsten ' + nf1.format(h) + ' Std. DHL sind abzugsfrei', 'Bis ' + eur(g, 0) + ' DHL-Brutto im Monat gehen keine Beiträge ab: ' + eur(hr.free) + ' pro Stunde netto. Darüber bleiben nur noch ca. ' + eur(hr.above) + ' pro Stunde, weil im Übergangsbereich von jedem weiteren Euro rund ' + nf0.format((1 - hr.above / hr.perH) * 100) + ' % ' + (svMode() === 'ws' ? 'Rentenversicherung abgehen (als Werkstudent nur RV).' : 'Sozialabgaben abgehen.'));
   } else if (hr.dd > hr.above) {
     add(85, 'scale', 'Diesen Monat bringt Dressdreams mehr pro Stunde als DHL', 'Du bist über ' + eur(g, 0) + ' DHL-Brutto. Jede weitere DHL-Stunde bringt ≈ ' + eur(hr.above) + ' netto, eine Dressdreams-Stunde ' + eur(hr.dd) + '. Wenn du die Wahl hast, ist Dressdreams diesen Monat die bessere Stunde.');
   }
@@ -55,6 +55,14 @@ function earnTips() {
   if (sh.length) {
     const ph = sum(sh, (x) => x.umsatz * (x.pct != null ? x.pct : set.dd.pct) / 100) / sum(sh, (x) => x.hours);
     if (ph > Math.max(hr.free, hr.dd)) add(60, 'radio', 'Livestreams sind deine beste Stunde: ≈ ' + eur(ph) + '/Std.', 'Zum Vergleich: DHL ' + eur(hr.free) + ' (bis 603 €) bzw. ' + eur(hr.above) + ', Dressdreams ' + eur(hr.dd) + '. Jeder zusätzliche Stream lohnt sich mehr als eine Schicht.');
+  }
+
+  // 4b) Werkstudent: in der Vorlesungszeit höchstens 20 Std. pro Woche
+  if (svMode() === 'ws') {
+    const wk = {};
+    for (const x of S.shifts) if (x.job === 'dhl' && !x.plan && x.date >= addDays(t, -28) && x.date <= t) { const w = weekStart(x.date); wk[w] = (wk[w] || 0) + shiftCalc(x).h; }
+    const over = Object.keys(wk).filter((w) => wk[w] > 20);
+    if (over.length) add(65, 'calendar-clock', 'Werkstudent: ' + over.length + '× mehr als 20 Std. pro Woche bei DHL', 'In den letzten 4 Wochen ' + (over.length === 1 ? 'war eine Woche' : 'waren ' + over.length + ' Wochen') + ' über 20 Std. (höchstens ' + nf1.format(Math.max.apply(null, over.map((w) => wk[w]))) + ' Std.). In der Vorlesungszeit darfst du als Werkstudent regelmäßig nur bis 20 Std. pro Woche arbeiten, sonst fällt das Werkstudentenprivileg weg und es gehen wieder Kranken-, Pflege- und Arbeitslosenversicherung ab. In den Semesterferien ist mehr erlaubt.');
   }
 
   // 5) Pausen-Fallen (§ 4 ArbZG)
